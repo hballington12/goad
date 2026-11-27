@@ -2,6 +2,7 @@ use super::geom::{Face, Geom, Plane};
 use super::settings;
 use crate::geom::PolygonExtensions;
 use anyhow::Result;
+use geo::orient::{Direction, Orient};
 use geo::{Area, BooleanOps, BoundingRect, InteriorPoint, Simplify};
 use geo_types::{LineString, MultiPolygon, Polygon, Rect};
 
@@ -568,7 +569,8 @@ mod tests {
         let b = Face::new_simple(vec![p(3.0, 0.0, 4.0), p(4.0, 0.0, 4.0), p(4.0, 1.0, 4.0), p(3.0, 1.0, 4.0)], Some(1), None).unwrap();
         let clip = Face::new_simple(vec![p(-1.0, -1.0, 10.0), p(5.0, -1.0, 10.0), p(5.0, 2.0, 10.0), p(-1.0, 2.0, 10.0)], None, None).unwrap();
 
-        let (intersections, remaining) = clip_faces(&clip, &vec![&a, &b], 1e-4).unwrap();
+        let subjects = [Subject { face: &a, beam_inside: false }, Subject { face: &b, beam_inside: false }];
+        let (intersections, remaining) = clip_faces(&clip, &subjects, 1e-4).unwrap();
         let projected_area = |shape: usize| -> f32 {
             intersections
                 .iter()
@@ -591,7 +593,7 @@ mod tests {
         let a = Face::new_simple(vec![p(0.0, 0.0, 9.0), p(4.0, 0.0, 1.0), p(4.0, 1.0, 1.0), p(0.0, 1.0, 9.0)], Some(0), None).unwrap();
         let clip = Face::new_simple(vec![p(-1.0, -1.0, 5.0), p(5.0, -1.0, 5.0), p(5.0, 2.0, 5.0), p(-1.0, 2.0, 5.0)], None, None).unwrap();
 
-        let (intersections, _) = clip_faces(&clip, &vec![&a], 1e-4).unwrap();
+        let (intersections, _) = clip_faces(&clip, &[Subject { face: &a, beam_inside: false }], 1e-4).unwrap();
         let area: f32 = intersections.iter().map(|f| f.to_polygon().unsigned_area()).sum();
         assert!((area - 2.0).abs() < 1e-3, "ahead part: {area}");
         assert!(intersections.iter().all(|f| f.data().exterior.iter().all(|v| v.x >= 2.0 - 1e-3)));
@@ -755,6 +757,20 @@ impl fmt::Display for Stats {
     }
 }
 
+/// Is `face` the mesh face that `clip` (a beam face) was cut from?
+fn is_source_face(face: &Face, clip: &Face) -> bool {
+    let (f, c) = (face.data(), clip.data());
+    f.face_id.is_some() && f.face_id == c.face_id && f.shape_id == c.shape_id
+}
+
+/// A face that a beam can meet, and whether the beam travels inside the
+/// face's shape (it then meets the face from inside).
+#[derive(Debug, Clone, Copy)]
+pub struct Subject<'a> {
+    pub face: &'a Face,
+    pub beam_inside: bool,
+}
+
 /// A clipping object
 #[derive(Debug, PartialEq)]
 pub struct Clipping<'a> {
@@ -816,7 +832,7 @@ impl<'a> Clipping<'a> {
         self.itransform = self.transform.try_inverse().unwrap();
     }
 
-    pub fn init_clip(&mut self) -> Result<(&Face, Vec<&Face>)> {
+    pub fn init_clip(&mut self) -> Result<(&Face, Vec<Subject<'_>>)> {
         if self.is_done {
             panic!("Method clip() called, but the clipping was already done previously.");
         }
@@ -832,8 +848,6 @@ impl<'a> Clipping<'a> {
         let beam_region = self.region;
         let internal = beam_region.is_some() && beam_region == clip_shape_id;
         let beam_shape = beam_region.and_then(|id| self.geom.shapes.iter().find(|s| s.id == Some(id)));
-        // Propagation direction in the clipping frame.
-        let prop = (self.transform.fixed_view::<3, 3>(0, 0) * *self.proj).normalize();
 
         // create a mapping where each element links a subject to its shape and
         // face in the geometry
@@ -842,21 +856,16 @@ impl<'a> Clipping<'a> {
                 continue;
             }
 
-            // A beam inside this shape can only meet its faces from inside
-            // (n . prop > 0), a beam outside it only from outside (n . prop < 0).
-            // On a closed, outward-wound shape the other faces are hidden.
+            // A beam inside this shape meets its faces from inside, a beam
+            // outside it from outside; this sets the outward side of each fragment.
             let beam_inside = beam_shape.is_some_and(|b| b.is_within(&self.geom, shape.id));
 
             for face in shape.faces.iter() {
-                if face == self.clip {
-                    // don't include the clip in the subjects
+                if face == self.clip || is_source_face(face, self.clip) {
+                    // the beam does not meet the face it sits on
                     continue;
                 }
-                let facing = face.data().normal.dot(&prop);
-                if (beam_inside && facing < 0.0) || (!beam_inside && facing > 0.0) {
-                    continue;
-                }
-                subjects.push(face);
+                subjects.push(Subject { face, beam_inside });
             }
         }
 
@@ -892,11 +901,11 @@ impl<'a> Clipping<'a> {
         }
 
         trace!("initialising clip");
-        let (clip, mut subjects) = self.init_clip()?;
+        let (clip, subjects) = self.init_clip()?;
         trace!("clip initialized");
 
         // compute remapped intersections, converting to Intersection structs
-        let (intersection, remaining) = clip_faces(&clip, &mut subjects, area_threshold)?;
+        let (intersection, remaining) = clip_faces(&clip, &subjects, area_threshold)?;
 
         // compute statistics in clipping system
         self.set_stats(&intersection, &remaining);
@@ -913,14 +922,32 @@ impl<'a> Clipping<'a> {
 
 /// Return `face` with its vertex order reversed if its normal points against
 /// the normal of `reference` (the face it was cut from).
-/// Holes are reversed with the exterior and keep the face's area.
 fn oriented_like(face: Face, reference: &Face) -> Result<Face> {
     if face.data().normal.dot(&reference.data().normal) >= 0.0 {
         return Ok(face);
     }
+    reversed(face)
+}
+
+/// Return `face` with the normal that points out of its shape. In the clip
+/// frame the beam moves along -z: a beam inside the shape meets the face from
+/// inside, so the outward normal has n.z < 0; from outside, n.z > 0. This
+/// replaces the input winding, so fragments, the beams on them and their
+/// far-field apertures do not depend on it.
+fn oriented_outward(face: Face, beam_inside: bool) -> Result<Face> {
+    let nz = face.data().normal.z;
+    if (beam_inside && nz <= 0.0) || (!beam_inside && nz >= 0.0) {
+        return Ok(face);
+    }
+    reversed(face)
+}
+
+/// `face` with its vertex order (and normal) reversed; holes are reversed
+/// with the exterior and the face keeps its area.
+fn reversed(face: Face) -> Result<Face> {
     let mut exterior = face.data().exterior.clone();
     exterior.reverse();
-    let shape_id = face.data().shape_id;
+    let (shape_id, face_id) = (face.data().shape_id, face.data().face_id);
     let mut reversed = match &face {
         Face::Simple(_) => Face::new_simple(exterior, shape_id, None)?,
         Face::Complex { data, interiors } => {
@@ -935,6 +962,7 @@ fn oriented_like(face: Face, reference: &Face) -> Result<Face> {
         }
     };
     reversed.data_mut().shape_id = shape_id;
+    reversed.data_mut().face_id = face_id;
     Ok(reversed)
 }
 
@@ -1021,17 +1049,19 @@ fn clip_rect_by_halfplane(rect: &Rect<f32>, (a, b, c): (f32, f32, f32)) -> Optio
 /// area threshold.
 struct Candidate<'a> {
     face: &'a Face,
+    beam_inside: bool,
     ahead: MultiPolygon<f32>,
     piece: MultiPolygon<f32>,
 }
 
 /// None when no part of `subject` inside the clip lies ahead of the clip plane.
 fn candidate<'a>(
-    subject: &'a Face,
+    subject: Subject<'a>,
     clip_polygon: &Polygon<f32>,
     clip_plane: &Plane,
     area_threshold: f32,
 ) -> Option<Candidate<'a>> {
+    let Subject { face: subject, beam_inside } = subject;
     let plane = subject.plane();
     if plane.normal.z.abs() < settings::COLINEAR_THRESHOLD {
         return None; // edge-on: no projected area
@@ -1053,7 +1083,7 @@ fn candidate<'a>(
         return None; // entirely at or behind the clip plane
     }
 
-    let polygon = subject.to_polygon();
+    let polygon = canonical(subject.to_polygon());
     let ahead = if values.iter().any(|v| *v <= 0.0) {
         let rect = polygon.bounding_rect()?;
         let halfspace = clip_rect_by_halfplane(&rect, halfplane)?;
@@ -1068,6 +1098,7 @@ fn candidate<'a>(
     piece.0.retain(|p| p.unsigned_area() > area_threshold);
     (!piece.0.is_empty()).then_some(Candidate {
         face: subject,
+        beam_inside,
         ahead,
         piece,
     })
@@ -1134,6 +1165,24 @@ fn clean(multi: MultiPolygon<f32>) -> MultiPolygon<f32> {
     )
 }
 
+/// `polygon` with a counter-clockwise exterior that starts at its lowest
+/// (x, then y) vertex. The boolean ops then get the same input whatever the
+/// input winding and the first vertex of the face.
+fn canonical(polygon: Polygon<f32>) -> Polygon<f32> {
+    let polygon = polygon.orient(Direction::Default);
+    let mut ring: Vec<geo::Coord<f32>> = polygon.exterior().0.clone();
+    ring.pop(); // open the closed ring
+    let start = (0..ring.len())
+        .min_by(|&a, &b| {
+            (ring[a].x, ring[a].y)
+                .partial_cmp(&(ring[b].x, ring[b].y))
+                .unwrap_or(Ordering::Equal)
+        })
+        .unwrap_or(0);
+    ring.rotate_left(start);
+    Polygon::new(LineString::new(ring), polygon.interiors().to_vec())
+}
+
 fn rects_overlap(a: &Option<Rect<f32>>, b: &Option<Rect<f32>>) -> bool {
     match (a, b) {
         (Some(a), Some(b)) => {
@@ -1153,9 +1202,9 @@ fn rects_overlap(a: &Option<Rect<f32>>, b: &Option<Rect<f32>>) -> bool {
 /// order is the same everywhere in the overlap and one interior point decides.
 /// Equal depth (coplanar, touching faces) keeps the subject that comes first
 /// by midpoint z. The remainder is the clip minus all candidates.
-pub fn clip_faces<'a>(
+pub fn clip_faces(
     clip_in: &Face,
-    subjects_in: &Vec<&'a Face>,
+    subjects_in: &[Subject],
     area_threshold: f32,
 ) -> Result<(Vec<Face>, Vec<Face>)> {
     let clip_plane = clip_in.plane();
@@ -1166,18 +1215,19 @@ pub fn clip_faces<'a>(
 
     // Subjects by their Z-coordinate midpoint, descending: fixes the order of
     // ties and of the output.
-    let mut sorted_subjects = subjects_in.clone();
+    let mut sorted_subjects = subjects_in.to_vec();
     sorted_subjects.sort_by(|a, b| {
-        b.midpoint()
+        b.face
+            .midpoint()
             .z
-            .partial_cmp(&a.midpoint().z)
+            .partial_cmp(&a.face.midpoint().z)
             .unwrap_or(Ordering::Equal)
     });
 
     let candidates: Vec<Candidate> = sorted_subjects
         .iter()
-        .filter(|subj| can_subject_clip(subj, clip_in))
-        .filter_map(|subj| candidate(subj, &clip_polygon, &clip_plane, area_threshold))
+        .filter(|subj| can_subject_clip(subj.face, clip_in))
+        .filter_map(|subj| candidate(*subj, &clip_polygon, &clip_plane, area_threshold))
         .collect();
 
     // For each pair whose pieces overlap, the nearer subject hides the
@@ -1236,11 +1286,12 @@ pub fn clip_faces<'a>(
                 continue;
             };
             // the boolean ops do not fix the ring orientation, so give the
-            // fragment the orientation (and normal) of the face it lies on
-            let Ok(mut face) = oriented_like(face, c.face) else {
+            // fragment the normal that points out of its shape
+            let Ok(mut face) = oriented_outward(face, c.beam_inside) else {
                 continue;
             };
             face.data_mut().shape_id = c.face.data().shape_id;
+            face.data_mut().face_id = c.face.data().face_id;
             intersections.push(face);
         }
     }

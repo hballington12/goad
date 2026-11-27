@@ -21,7 +21,7 @@ GOAD checks the topology on load and refuses geometry that it cannot trace, with
 - no surface of an object lies inside another surface of the same object. Put each inclusion or cavity in its own object inside the host, with its own refractive index (see [Containment Tree](#containment-tree)). For an air pocket, set the index of its object to that of air;
 - the bounding-box containment graph gives each shape its innermost enclosing shape.
 
-Inconsistent or inward vertex winding gives a warning on load (a Python `UserWarning`). If you load a directory, every file must pass: GOAD refuses the directory and lists the files that fail.
+The vertex winding does not affect the results: GOAD finds the outward side of each face from the containment of the shapes. Inconsistent or inward winding gives a warning on load (a Python `UserWarning`). If you load a directory, every file must pass: GOAD refuses the directory and lists the files that fail.
 
 To set the index of every enclosed shape in an ensemble, loop over the shapes after loading: `if geom.parent_of(i) is not None: geom.set_refr_index(i, 1.0 + 0j)`. You can make geometries in the open-source [Blender](https://www.blender.org/) software, or use some example geometries straight from Python [here](https://github.com/hballington12/bpy-geometries).
 

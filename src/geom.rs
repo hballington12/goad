@@ -380,6 +380,9 @@ pub struct FaceData {
     pub num_vertices: usize,                  // Number of vertices
     pub area: Option<f32>,                    // Unsigned area
     pub shape_id: Option<usize>,              // An optional parent shape id number
+    /// Index of the mesh face within its shape; fragments of a face keep it,
+    /// so a beam on a fragment does not meet the face it sits on.
+    pub face_id: Option<usize>,
 }
 
 impl FaceData {
@@ -399,6 +402,7 @@ impl FaceData {
             midpoint: Point3::origin(),
             area: None, // compute as needed
             shape_id,
+            face_id: None,
         };
 
         face.set_midpoint();
@@ -512,6 +516,7 @@ impl FaceData {
         // also manually flip the normal
         flipped.normal = -self.normal;
         flipped.area = self.area;
+        flipped.face_id = self.face_id;
         Ok(flipped)
     }
 
@@ -1053,7 +1058,10 @@ impl Shape {
 
             let face_vertices: Vec<_> = usize_indices.iter().map(|&i| shape.vertices[i]).collect();
             match Face::new_simple(face_vertices, id, Some(usize_indices)) {
-                Ok(face) => shape.add_face(face),
+                Ok(mut face) => {
+                    face.data_mut().face_id = Some(shape.faces.len());
+                    shape.add_face(face)
+                }
                 Err(err) => log::warn!("skipping face (possibly degenerate) with error: {}", err),
             }
 
@@ -1180,10 +1188,10 @@ impl Shape {
 
         for indices in face_indices {
             let face_vertices: Vec<_> = indices.into_iter().map(|i| shape.vertices[i]).collect();
-            shape.add_face(
-                Face::new_simple(face_vertices, Some(BODGE_SHAPE_ID), None)
-                    .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?,
-            );
+            let mut face = Face::new_simple(face_vertices, Some(BODGE_SHAPE_ID), None)
+                .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+            face.data_mut().face_id = Some(shape.faces.len());
+            shape.add_face(face);
         }
 
         shape.set_aabb();
