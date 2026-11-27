@@ -29,6 +29,8 @@ pub const TIR_FLUX_EPS: f32 = 1e-6;
 pub const VEC_LENGTH_THRESHOLD: f32 = 0.001;
 /// Minimum distance traversed by ray to intersection. Intersections closer than this are ignored.
 pub const RAYCAST_MINIMUM_DISTANCE: f32 = 0.01;
+/// Minimum depth (in working units, particle size about 2) by which a face must lie ahead of a beam face to be met by it.
+pub const AHEAD_TOLERANCE: f32 = 1e-5;
 /// Tolerance for diffraction computations, used to avoid divide by zero errors.
 pub const DIFF_EPSILON: f32 = 1e-2;
 /// Minimum dx or dy in diffraction computation.

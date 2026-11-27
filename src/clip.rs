@@ -2,7 +2,8 @@ use super::geom::{Face, Geom, Plane};
 use super::settings;
 use crate::geom::PolygonExtensions;
 use anyhow::Result;
-use geo::{Area, BooleanOps, Simplify};
+use geo::{Area, BooleanOps, BoundingRect, InteriorPoint, Simplify};
+use geo_types::{LineString, MultiPolygon, Polygon, Rect};
 
 use log::trace;
 use nalgebra::{Matrix4, Point3, Vector3};
@@ -517,17 +518,18 @@ mod tests {
             stats.total_consvtn
         );
 
-        // Check counts
-        assert_eq!(clipping.intersections.len(), 3, "Expected 3 intersections");
+        // Check counts. The painter's order split the fragment on the y = 3
+        // face at x = 2.92 (where an earlier subject had cut the clip), giving
+        // 3 fragments; exact visibility gives that face one fragment.
+        assert_eq!(clipping.intersections.len(), 2, "Expected 2 intersections");
         assert_eq!(clipping.remaining.len(), 0, "Expected 0 remaining");
 
         // Check vertex counts (allowing +1 for collinear points)
         assert!(clipping.intersections[0].data().num_vertices >= 4);
         assert!(clipping.intersections[1].data().num_vertices >= 4);
-        assert!(clipping.intersections[2].data().num_vertices >= 4);
 
         // Check intersection midpoints exist (order-independent)
-        let expected_midpoints = [(2.0515, 3.0, 0.0), (3.0, 2.909945, 0.0)];
+        let expected_midpoints = [(2.0899, 3.0, 0.0), (3.0, 2.909945, 0.0)];
         for (ex, ey, ez) in &expected_midpoints {
             let found = clipping.intersections.iter().any(|intsn| {
                 let mid = intsn.data().midpoint;
@@ -541,7 +543,7 @@ mod tests {
         }
 
         // Check that expected vertices exist in some intersection (order-independent)
-        let expected_vertex = (2.922890, 3.0);
+        let expected_vertex = (3.0, 3.0);
         let found = clipping.intersections.iter().any(|intsn| {
             intsn.data().exterior.iter().any(|v| {
                 (v.x - expected_vertex.0).abs() < 0.01 && (v.y - expected_vertex.1).abs() < 0.01
@@ -552,6 +554,47 @@ mod tests {
             "Expected vertex ({}, {}) not found",
             expected_vertex.0, expected_vertex.1
         );
+    }
+
+    /// A long tilted face A has the higher midpoint, but over x in [3, 4] the
+    /// small flat face B is nearer to the source (the beam moves along -z).
+    /// The painter's order gave that overlap to A; exact visibility gives it to B.
+    #[test]
+    fn exact_visibility_beats_midpoint_order() {
+        let p = |x: f32, y: f32, z: f32| Point3::new(x, y, z);
+        // A: plane z = 9 - 2x over x in [0, 4], y in [0, 1]; midpoint z = 5
+        let a = Face::new_simple(vec![p(0.0, 0.0, 9.0), p(4.0, 0.0, 1.0), p(4.0, 1.0, 1.0), p(0.0, 1.0, 9.0)], Some(0), None).unwrap();
+        // B: z = 4 over x in [3, 4], y in [0, 1]; midpoint z = 4
+        let b = Face::new_simple(vec![p(3.0, 0.0, 4.0), p(4.0, 0.0, 4.0), p(4.0, 1.0, 4.0), p(3.0, 1.0, 4.0)], Some(1), None).unwrap();
+        let clip = Face::new_simple(vec![p(-1.0, -1.0, 10.0), p(5.0, -1.0, 10.0), p(5.0, 2.0, 10.0), p(-1.0, 2.0, 10.0)], None, None).unwrap();
+
+        let (intersections, remaining) = clip_faces(&clip, &vec![&a, &b], 1e-4).unwrap();
+        let projected_area = |shape: usize| -> f32 {
+            intersections
+                .iter()
+                .filter(|f| f.data().shape_id == Some(shape))
+                .map(|f| f.to_polygon().unsigned_area())
+                .sum()
+        };
+        assert!((projected_area(0) - 3.0).abs() < 1e-3, "A: {}", projected_area(0));
+        assert!((projected_area(1) - 1.0).abs() < 1e-3, "B: {}", projected_area(1));
+        let rem: f32 = remaining.iter().map(|f| f.to_polygon().unsigned_area()).sum();
+        assert!((rem - 14.0).abs() < 1e-3, "remainder: {rem}");
+    }
+
+    /// Only the part of a face ahead of the beam face is met: a face that
+    /// crosses the clip plane is cut along the line where the planes meet.
+    #[test]
+    fn face_through_the_clip_plane_is_cut() {
+        let p = |x: f32, y: f32, z: f32| Point3::new(x, y, z);
+        // clip at z = 5; subject plane z = 9 - 2x over x in [0, 4]: ahead (z < 5) for x > 2
+        let a = Face::new_simple(vec![p(0.0, 0.0, 9.0), p(4.0, 0.0, 1.0), p(4.0, 1.0, 1.0), p(0.0, 1.0, 9.0)], Some(0), None).unwrap();
+        let clip = Face::new_simple(vec![p(-1.0, -1.0, 5.0), p(5.0, -1.0, 5.0), p(5.0, 2.0, 5.0), p(-1.0, 2.0, 5.0)], None, None).unwrap();
+
+        let (intersections, _) = clip_faces(&clip, &vec![&a], 1e-4).unwrap();
+        let area: f32 = intersections.iter().map(|f| f.to_polygon().unsigned_area()).sum();
+        assert!((area - 2.0).abs() < 1e-3, "ahead part: {area}");
+        assert!(intersections.iter().all(|f| f.data().exterior.iter().all(|v| v.x >= 2.0 - 1e-3)));
     }
 
     /// Test based on remainder.rs example
@@ -652,18 +695,6 @@ mod tests {
         );
     }
 }
-trait Point3Extensions {
-    fn ray_cast_z(&self, plane: &Plane) -> f32;
-}
-
-impl Point3Extensions for Point3<f32> {
-    /// Returns the ray-cast distance along the -z axis from a point to its intersection with a plane in 3D
-    fn ray_cast_z(&self, plane: &Plane) -> f32 {
-        -(plane.normal.x * self.x + plane.normal.y * self.y + plane.offset) / plane.normal.z
-            - self.z
-    }
-}
-
 /// Statistics for a `Clipping` object.
 #[derive(Debug, PartialEq, Clone, Default)] // Added Default derive
 pub struct Stats {
@@ -953,96 +984,278 @@ fn can_subject_clip(subject: &Face, clip_in: &Face) -> bool {
     x_overlap && y_overlap
 }
 
+/// Depth (z) of `plane` at (x, y). The beam moves along -z, so the larger
+/// depth is met first.
+fn depth(plane: &Plane, x: f32, y: f32) -> f32 {
+    -(plane.normal.x * x + plane.normal.y * y + plane.offset) / plane.normal.z
+}
+
+/// The convex part of `rect` where `f(x, y) = a x + b y + c > 0`
+/// (Sutherland-Hodgman against one line).
+fn clip_rect_by_halfplane(rect: &Rect<f32>, (a, b, c): (f32, f32, f32)) -> Option<Polygon<f32>> {
+    let corners = [
+        (rect.min().x, rect.min().y),
+        (rect.max().x, rect.min().y),
+        (rect.max().x, rect.max().y),
+        (rect.min().x, rect.max().y),
+    ];
+    let f = |p: (f32, f32)| a * p.0 + b * p.1 + c;
+    let mut out: Vec<(f32, f32)> = Vec::new();
+    for k in 0..4 {
+        let (p, q) = (corners[k], corners[(k + 1) % 4]);
+        let (fp, fq) = (f(p), f(q));
+        if fp > 0.0 {
+            out.push(p);
+        }
+        if (fp > 0.0) != (fq > 0.0) {
+            let t = fp / (fp - fq);
+            out.push((p.0 + t * (q.0 - p.0), p.1 + t * (q.1 - p.1)));
+        }
+    }
+    (out.len() >= 3).then(|| Polygon::new(LineString::from(out), vec![]))
+}
+
+/// A candidate subject in the clip frame: the part of its polygon that lies
+/// ahead of the clip plane by more than AHEAD_TOLERANCE (`ahead`), and the
+/// part of that inside the clip (`piece`), without fragments at or below the
+/// area threshold.
+struct Candidate<'a> {
+    face: &'a Face,
+    ahead: MultiPolygon<f32>,
+    piece: MultiPolygon<f32>,
+}
+
+/// None when no part of `subject` inside the clip lies ahead of the clip plane.
+fn candidate<'a>(
+    subject: &'a Face,
+    clip_polygon: &Polygon<f32>,
+    clip_plane: &Plane,
+    area_threshold: f32,
+) -> Option<Candidate<'a>> {
+    let plane = subject.plane();
+    if plane.normal.z.abs() < settings::COLINEAR_THRESHOLD {
+        return None; // edge-on: no projected area
+    }
+    // f > 0 where the subject lies ahead of the clip plane; f is linear in (x, y)
+    let coeff = |pl: &Plane| {
+        (
+            -pl.normal.x / pl.normal.z,
+            -pl.normal.y / pl.normal.z,
+            -pl.offset / pl.normal.z,
+        )
+    };
+    let (cx, cy, c0) = coeff(clip_plane);
+    let (sx, sy, s0) = coeff(&plane);
+    let halfplane = (cx - sx, cy - sy, c0 - s0 - settings::AHEAD_TOLERANCE);
+    let f = |p: &Point3<f32>| halfplane.0 * p.x + halfplane.1 * p.y + halfplane.2;
+    let values: Vec<f32> = subject.data().exterior.iter().map(f).collect();
+    if values.iter().all(|v| *v <= 0.0) {
+        return None; // entirely at or behind the clip plane
+    }
+
+    let polygon = subject.to_polygon();
+    let ahead = if values.iter().any(|v| *v <= 0.0) {
+        let rect = polygon.bounding_rect()?;
+        let halfspace = clip_rect_by_halfplane(&rect, halfplane)?;
+        Simplify::simplify(&polygon.intersection(&halfspace), settings::VERTEX_MERGE_DISTANCE)
+    } else {
+        MultiPolygon::new(vec![polygon])
+    };
+    let mut piece = Simplify::simplify(
+        &ahead.intersection(clip_polygon),
+        settings::VERTEX_MERGE_DISTANCE,
+    );
+    piece.0.retain(|p| p.unsigned_area() > area_threshold);
+    (!piece.0.is_empty()).then_some(Candidate {
+        face: subject,
+        ahead,
+        piece,
+    })
+}
+
+/// Removes repeated vertices and zero-width spikes (a vertex whose two
+/// neighbours coincide) from a closed ring. The boolean ops can leave these
+/// where boundaries meet at a vertex; they add no area but move the vertex
+/// mean that serves as the face midpoint.
+fn clean_ring(ring: &LineString<f32>) -> Option<LineString<f32>> {
+    let close = |a: &geo::Coord<f32>, b: &geo::Coord<f32>| {
+        (a.x - b.x).abs() <= settings::VERTEX_MERGE_DISTANCE
+            && (a.y - b.y).abs() <= settings::VERTEX_MERGE_DISTANCE
+    };
+    let mut pts: Vec<geo::Coord<f32>> = ring.0.clone();
+    if pts.len() > 1 && close(&pts[0], &pts[pts.len() - 1]) {
+        pts.pop(); // open the ring
+    }
+    loop {
+        let n = pts.len();
+        if n < 3 {
+            return None;
+        }
+        let found = (0..n).find_map(|i| {
+            let (prev, next) = (pts[(i + n - 1) % n], pts[(i + 1) % n]);
+            if close(&pts[i], &next) {
+                Some((i, 1)) // repeated vertex
+            } else if close(&prev, &next) {
+                Some((i, 2)) // spike at i: drop it and the repeated neighbour
+            } else {
+                None
+            }
+        });
+        match found {
+            None => break,
+            Some((i, 1)) => {
+                pts.remove(i);
+            }
+            Some((i, _)) => {
+                let j = (i + 1) % n;
+                let (first, second) = if i > j { (i, j) } else { (j, i) };
+                pts.remove(first);
+                pts.remove(second);
+            }
+        }
+    }
+    let mut closed = pts.clone();
+    closed.push(pts[0]);
+    Some(LineString::new(closed))
+}
+
+/// `clean_ring` on every ring; polygons whose exterior collapses are dropped.
+fn clean(multi: MultiPolygon<f32>) -> MultiPolygon<f32> {
+    MultiPolygon::new(
+        multi
+            .0
+            .into_iter()
+            .filter_map(|p| {
+                let exterior = clean_ring(p.exterior())?;
+                let interiors = p.interiors().iter().filter_map(clean_ring).collect();
+                Some(Polygon::new(exterior, interiors))
+            })
+            .collect(),
+    )
+}
+
+fn rects_overlap(a: &Option<Rect<f32>>, b: &Option<Rect<f32>>) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => {
+            a.min().x <= b.max().x && b.min().x <= a.max().x && a.min().y <= b.max().y && b.min().y <= a.max().y
+        }
+        _ => false,
+    }
+}
+
 /// Clips the `clip_in` against the `subjects_in`, in the current coordinate system.
+///
+/// Exact visibility along -z: each point of the clip goes to the nearest
+/// subject ahead of the clip plane. For each candidate subject, the part that
+/// lies ahead of the clip plane is cut out (`candidate`). Where two candidates
+/// overlap inside the clip, the nearer one hides the farther one over the
+/// whole overlap: surfaces do not cross (`topology::validate`), so the depth
+/// order is the same everywhere in the overlap and one interior point decides.
+/// Equal depth (coplanar, touching faces) keeps the subject that comes first
+/// by midpoint z. The remainder is the clip minus all candidates.
 pub fn clip_faces<'a>(
     clip_in: &Face,
     subjects_in: &Vec<&'a Face>,
     area_threshold: f32,
 ) -> Result<(Vec<Face>, Vec<Face>)> {
-    if subjects_in.is_empty() {
+    let clip_plane = clip_in.plane();
+    if subjects_in.is_empty() || clip_plane.normal.z.abs() < settings::COLINEAR_THRESHOLD {
         return Ok((Vec::new(), vec![clip_in.clone()]));
     }
-
     let clip_polygon = clip_in.to_polygon();
-    let mut intersections = Vec::new();
-    let mut remaining_clips = vec![clip_polygon];
 
-    // Sort subjects by their Z-coordinate midpoint, descending.
-    let sorted_subjects = {
-        let mut subjects = subjects_in.clone();
-        subjects.sort_by(|a, b| {
-            b.midpoint()
-                .z
-                .partial_cmp(&a.midpoint().z)
-                .unwrap_or(Ordering::Equal)
-        });
-        subjects
-    };
+    // Subjects by their Z-coordinate midpoint, descending: fixes the order of
+    // ties and of the output.
+    let mut sorted_subjects = subjects_in.clone();
+    sorted_subjects.sort_by(|a, b| {
+        b.midpoint()
+            .z
+            .partial_cmp(&a.midpoint().z)
+            .unwrap_or(Ordering::Equal)
+    });
 
-    for subject in sorted_subjects
+    let candidates: Vec<Candidate> = sorted_subjects
         .iter()
         .filter(|subj| can_subject_clip(subj, clip_in))
-    {
-        let subject_poly = subject.to_polygon();
-        let mut next_clips = Vec::new();
+        .filter_map(|subj| candidate(subj, &clip_polygon, &clip_plane, area_threshold))
+        .collect();
 
-        for clip in &remaining_clips {
-            let mut intersection = Simplify::simplify(
-                &subject_poly.intersection(clip),
-                settings::VERTEX_MERGE_DISTANCE,
-            );
-            let mut difference = Simplify::simplify(
-                &clip.difference(&subject_poly),
-                settings::VERTEX_MERGE_DISTANCE,
-            );
-
-            // Retain only meaningful intersections and differences.
-            intersection
-                .0
-                .retain(|f| f.unsigned_area() > area_threshold);
-            difference.0.retain(|f| f.unsigned_area() > area_threshold);
-
-            for poly in intersection.0.into_iter() {
-                // try to project the polygon onto the subject plane
-                let mut face = match poly.project(&subject.plane()) {
-                    Ok(face) => face,
-                    Err(_) => continue, // skip face if poly project failed
-                };
-                // the boolean ops do not fix the ring orientation, so give the
-                // fragment the orientation (and normal) of the face it lies on
-                if let Ok(oriented) = oriented_like(face, subject) {
-                    face = oriented;
-                } else {
-                    continue;
-                }
-
-                // cast a ray to determine if the intersection was in front
-                if face.data().midpoint.ray_cast_z(&clip_in.plane())
-                    > settings::RAYCAST_MINIMUM_DISTANCE
-                {
-                    face.data_mut().shape_id = subject.data().shape_id;
-                    intersections.push(face);
-                } else {
-                    difference.0.push(poly);
-                }
+    // For each pair whose pieces overlap, the nearer subject hides the
+    // farther one over the whole overlap; one interior point decides.
+    let rects: Vec<Option<Rect<f32>>> =
+        candidates.iter().map(|c| c.piece.bounding_rect()).collect();
+    let mut nearer: Vec<Vec<usize>> = vec![Vec::new(); candidates.len()];
+    for a in 0..candidates.len() {
+        for b in a + 1..candidates.len() {
+            if !rects_overlap(&rects[a], &rects[b]) {
+                continue;
             }
-            next_clips.extend(difference.0);
-        }
-
-        remaining_clips = next_clips;
-        if remaining_clips.is_empty() {
-            break;
+            let overlap = candidates[a].piece.intersection(&candidates[b].piece);
+            let Some(poly) = overlap
+                .0
+                .iter()
+                .filter(|p| p.unsigned_area() > area_threshold)
+                .max_by(|p, q| p.unsigned_area().total_cmp(&q.unsigned_area()))
+            else {
+                continue;
+            };
+            let Some(pt) = poly.interior_point() else {
+                continue;
+            };
+            let za = depth(&candidates[a].face.plane(), pt.x(), pt.y());
+            let zb = depth(&candidates[b].face.plane(), pt.x(), pt.y());
+            if zb > za + settings::AHEAD_TOLERANCE {
+                nearer[a].push(b);
+            } else {
+                nearer[b].push(a);
+            }
         }
     }
+
+    let mut intersections = Vec::new();
+    let mut remaining = MultiPolygon::new(vec![clip_polygon]);
+    for (c, nearer) in candidates.iter().zip(&nearer) {
+        remaining = Simplify::simplify(
+            &remaining.difference(&c.ahead),
+            settings::VERTEX_MERGE_DISTANCE,
+        );
+        let mut visible = c.piece.clone();
+        for &n in nearer {
+            visible = Simplify::simplify(
+                &visible.difference(&candidates[n].ahead),
+                settings::VERTEX_MERGE_DISTANCE,
+            );
+        }
+        for poly in clean(visible)
+            .0
+            .into_iter()
+            .filter(|p| p.unsigned_area() > area_threshold)
+        {
+            // try to project the polygon onto the subject plane
+            let Ok(face) = poly.project(&c.face.plane()) else {
+                continue;
+            };
+            // the boolean ops do not fix the ring orientation, so give the
+            // fragment the orientation (and normal) of the face it lies on
+            let Ok(mut face) = oriented_like(face, c.face) else {
+                continue;
+            };
+            face.data_mut().shape_id = c.face.data().shape_id;
+            intersections.push(face);
+        }
+    }
+    let mut remaining = clean(remaining);
+    remaining.0.retain(|f| f.unsigned_area() > area_threshold);
 
     // Project remainders back onto the clip plane. Degenerate slivers (e.g.
     // near-duplicate vertices from the boolean ops) can fail normal
     // computation here; skip them rather than aborting the whole clip - their
     // power is accounted for downstream via the beam's propagation power loss,
     // mirroring how failed intersection projections are skipped above.
-    let remaining: Vec<_> = remaining_clips
+    let remaining: Vec<_> = remaining
+        .0
         .into_iter()
-        .filter_map(|poly| match poly.project(&clip_in.plane()).and_then(|f| oriented_like(f, clip_in)) {
+        .filter_map(|poly| match poly.project(&clip_plane).and_then(|f| oriented_like(f, clip_in)) {
             Ok(face) => Some(face),
             Err(e) => {
                 trace!("skipping degenerate remainder in clip: {e:?}");
