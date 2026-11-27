@@ -28,11 +28,18 @@ mod tests {
 
     #[test]
     fn earcut_xy() {
-        let geoms = Geom::load("./examples/data/plane_xy.obj", ri()).unwrap();
-
-        let mut geom = geoms[0].clone();
-
-        let face = geom.shapes[0].faces.remove(0);
+        // the face of examples/data/plane_xy.obj (an open surface, which load refuses)
+        let face = Face::new_simple(
+            vec![
+                Point3::new(1.0, 1.0, 0.0),
+                Point3::new(-1.0, 1.0, 0.0),
+                Point3::new(-1.0, -1.0, 0.0),
+                Point3::new(1.0, -1.0, 0.0),
+            ],
+            Some(0),
+            None,
+        )
+        .unwrap();
         assert_eq!(face.data().exterior.len(), 4);
         assert_eq!(face.data().exterior[0], Point3::new(1.0, 1.0, 0.0));
 
@@ -44,10 +51,18 @@ mod tests {
 
     #[test]
     fn earcut_zy() {
-        let geoms = Geom::load("./examples/data/plane_yz.obj", ri()).unwrap();
-        let mut geom = geoms[0].clone();
-
-        let face = geom.shapes[0].faces.remove(0);
+        // the face of examples/data/plane_yz.obj (an open surface, which load refuses)
+        let face = Face::new_simple(
+            vec![
+                Point3::new(0.0, 1.0, 1.0),
+                Point3::new(0.0, 1.0, -1.0),
+                Point3::new(0.0, -1.0, -1.0),
+                Point3::new(0.0, -1.0, 1.0),
+            ],
+            Some(0),
+            None,
+        )
+        .unwrap();
         assert_eq!(face.data().exterior.len(), 4);
         assert_eq!(face.data().exterior[0], Point3::new(0.0, 1.0, 1.0));
 
@@ -1212,6 +1227,8 @@ pub struct Geom {
     pub shapes: Vec<Shape>,
     pub containment_graph: ContainmentGraph,
     pub num_shapes: usize,
+    /// Warnings from the topology checks on load (`topology::validate`).
+    pub load_warnings: Vec<String>,
 }
 
 impl Geom {
@@ -1240,26 +1257,13 @@ impl Geom {
                 }
             }
 
-            // Log warning if some geometries failed to load
+            // Refuse the directory if any file fails: skipping files silently
+            // changes the ensemble (log warnings do not reach Python users).
             if !failed_files.is_empty() {
-                warn!(
-                    "Failed to load {}/{} geometry files:",
-                    failed_files.len(),
-                    failed_files.len() + geoms.len()
-                );
-                for (filepath, error) in &failed_files {
-                    let filename = Path::new(filepath)
-                        .file_name()
-                        .map(|n| n.to_string_lossy().to_string())
-                        .unwrap_or_else(|| filepath.clone());
-                    warn!("  {}: {}", filename, error);
-                }
-            }
-
-            // If all geometries failed, return error with details
-            if geoms.is_empty() && !failed_files.is_empty() {
                 return Err(anyhow::anyhow!(
-                    "All geometry files failed to load:\n{}",
+                    "{}/{} geometry files failed to load:\n{}",
+                    failed_files.len(),
+                    failed_files.len() + geoms.len(),
                     failed_files
                         .iter()
                         .map(|(f, e)| format!("  {}: {}", f, e))
@@ -1281,6 +1285,14 @@ impl Geom {
         }
 
         Ok(geoms)
+    }
+
+    /// Loads one file that holds an open surface, such as a flat diffraction
+    /// screen, without the topology checks. Only for tests of the diffraction
+    /// and optical theorem code: beam tracing needs closed surfaces, so
+    /// particles go through `Geom::load`.
+    pub fn load_screen(filename: &str, refr_indices: Vec<Complex<f32>>) -> Result<Self> {
+        build_geom(&filename.to_string(), refr_indices)
     }
 
     fn shapes_from_models(
@@ -1712,8 +1724,23 @@ pub fn resolve_refr_indices(
     }
 }
 
-/// Load a single geometry
+/// Load a single geometry and check its topology (`topology::validate`).
 pub fn load_geom(
+    resolved_filename: &String,
+    refr_indices: Vec<Complex<f32>>,
+) -> Result<Geom, anyhow::Error> {
+    let mut geom = build_geom(resolved_filename, refr_indices)?;
+    geom.load_warnings = crate::topology::validate(&geom)
+        .map_err(|e| anyhow::anyhow!("invalid geometry in '{}': {}", resolved_filename, e))?;
+    for warning in &geom.load_warnings {
+        warn!("'{}': {}", resolved_filename, warning);
+    }
+    Ok(geom)
+}
+
+/// Read a geometry file into shapes and their containment graph, with the
+/// face checks (`Geom::validate`) but without the topology checks.
+fn build_geom(
     resolved_filename: &String,
     refr_indices: Vec<Complex<f32>>,
 ) -> Result<Geom, anyhow::Error> {
@@ -1744,6 +1771,7 @@ pub fn load_geom(
         num_shapes: shapes.len(),
         shapes,
         containment_graph,
+        load_warnings: Vec::new(),
     };
     geom.validate()?;
     Ok(geom)
@@ -1782,6 +1810,7 @@ impl Geom {
             shapes,
             containment_graph,
             num_shapes,
+            load_warnings: Vec::new(),
         }
     }
 
@@ -1802,9 +1831,24 @@ impl Geom {
     /// geometry, or a single entry that is broadcast to every shape.
     #[staticmethod]
     #[pyo3(name = "from_file")]
-    fn py_from_file(filename: &str, refr_indices: Vec<Complex<f32>>) -> PyResult<Vec<Self>> {
-        Geom::load(&filename.to_string(), refr_indices)
-            .map_err(|err| PyErr::new::<PyRuntimeError, _>(err.to_string()))
+    fn py_from_file(
+        py: Python<'_>,
+        filename: &str,
+        refr_indices: Vec<Complex<f32>>,
+    ) -> PyResult<Vec<Self>> {
+        let geoms = Geom::load(&filename.to_string(), refr_indices)
+            .map_err(|err| PyErr::new::<PyRuntimeError, _>(err.to_string()))?;
+        // log::warn does not reach Python users, so raise the load warnings there
+        let category = py.get_type::<pyo3::exceptions::PyUserWarning>();
+        let mut seen = std::collections::HashSet::new();
+        for warning in geoms.iter().flat_map(|g| &g.load_warnings) {
+            if seen.insert(warning) {
+                let message = std::ffi::CString::new(format!("goad: {warning}"))
+                    .expect("warning text has no NUL bytes");
+                PyErr::warn(py, &category, &message, 1)?;
+            }
+        }
+        Ok(geoms)
     }
 
     /// Number of shapes in the geometry.

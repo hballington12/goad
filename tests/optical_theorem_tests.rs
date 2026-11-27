@@ -47,7 +47,8 @@ fn run_plane_simulation(geom_name: &str, wavelength: f32) -> ExtinctionResults {
     settings.medium_refr_index = Complex32::new(1.0, 0.0);
 
     // Load geometry with the particle refractive index
-    let geoms = Geom::load(geom_name, vec![Complex32::new(1.31, 0.0)]).expect("load geom");
+    // the planes are open surfaces (diffraction screens)
+    let geoms = vec![Geom::load_screen(geom_name, vec![Complex32::new(1.31, 0.0)]).expect("load geom")];
 
     // Set up zone scheme with fine resolution near forward direction
     settings.zones = vec![ZoneConfig::new(Scheme::Interval {
@@ -211,7 +212,8 @@ fn get_forward_amplitude(geom_name: &str) -> Matrix2<Complex<f32>> {
     settings.medium_refr_index = Complex32::new(1.0, 0.0);
 
     // Load geometry with the particle refractive index
-    let geoms = Geom::load(geom_name, vec![Complex32::new(1.31, 0.0)]).expect("load geom");
+    // the planes are open surfaces (diffraction screens)
+    let geoms = vec![Geom::load_screen(geom_name, vec![Complex32::new(1.31, 0.0)]).expect("load geom")];
 
     // Set up zone scheme with fine resolution near forward direction
     settings.zones = vec![ZoneConfig::new(Scheme::Interval {

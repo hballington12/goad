@@ -14,7 +14,16 @@ At a minimum, you must specify the path to a geometry file or directory containi
 
 The geometry defines the units of the problem. If your geometry file is in microns, then you should also specify the wavelength in microns. All faces in the geometry must be planar and have some non-zero area. GOAD will return with an error if there are faces with zero area (ie. extremely thin triangles), since it cannot compute a normal for them.
 
-Each face normal follows the vertex order of the face (counter-clockwise seen from outside gives an outward normal), and GOAD uses the normals to decide from which side a beam meets a face. Each object in the file must therefore be a closed surface with outward winding. GOAD does not change the winding of the input. Put each body of one material in its own object: an inclusion or a cavity is a separate object inside the host, with its own refractive index (see [Containment Tree](#containment-tree)). You can make geometries in the open-source [Blender](https://www.blender.org/) software, or use some example geometries straight from Python [here](https://github.com/hballington12/bpy-geometries).
+GOAD checks the topology on load and refuses geometry that it cannot trace, with an error that names the shape and the problem. Each object (`o` in the OBJ file) is one shape, and:
+
+- each object is made of closed surfaces: every edge is shared by exactly two faces. Vertices are matched by position, so files without shared vertex indices load;
+- no surface crosses another surface;
+- no surface of an object lies inside another surface of the same object. Put each inclusion or cavity in its own object inside the host, with its own refractive index (see [Containment Tree](#containment-tree)). For an air pocket, set the index of its object to that of air;
+- the bounding-box containment graph gives each shape its innermost enclosing shape.
+
+Inconsistent or inward vertex winding gives a warning on load (a Python `UserWarning`). If you load a directory, every file must pass: GOAD refuses the directory and lists the files that fail.
+
+To set the index of every enclosed shape in an ensemble, loop over the shapes after loading: `if geom.parent_of(i) is not None: geom.set_refr_index(i, 1.0 + 0j)`. You can make geometries in the open-source [Blender](https://www.blender.org/) software, or use some example geometries straight from Python [here](https://github.com/hballington12/bpy-geometries).
 
 If you specify a directory, GOAD will attempt to load all files with the `.obj` extension in the directory. It will then choose geometries at random for each orientation in the simulation. See [Orientation Distribution](#orientation-distribution) for more details.
 

@@ -44,4 +44,5 @@ pub mod settings;
 pub mod snell;
 pub mod sobol;
 pub mod timing;
+pub mod topology;
 pub mod zones;
