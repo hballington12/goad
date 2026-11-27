@@ -882,14 +882,28 @@ impl<'a> Clipping<'a> {
 
 /// Return `face` with its vertex order reversed if its normal points against
 /// the normal of `reference` (the face it was cut from).
+/// Holes are reversed with the exterior and keep the face's area.
 fn oriented_like(face: Face, reference: &Face) -> Result<Face> {
     if face.data().normal.dot(&reference.data().normal) >= 0.0 {
         return Ok(face);
     }
     let mut exterior = face.data().exterior.clone();
     exterior.reverse();
-    let mut reversed = Face::new_simple(exterior, face.data().shape_id, None)?;
-    reversed.data_mut().shape_id = face.data().shape_id;
+    let shape_id = face.data().shape_id;
+    let mut reversed = match &face {
+        Face::Simple(_) => Face::new_simple(exterior, shape_id, None)?,
+        Face::Complex { data, interiors } => {
+            let interiors = interiors
+                .iter()
+                .map(|ring| ring.iter().rev().copied().collect())
+                .collect();
+            let mut complex = Face::new_complex(exterior, interiors, shape_id)?;
+            // the area of the exterior ring alone would include the holes
+            complex.data_mut().area = data.area;
+            complex
+        }
+    };
+    reversed.data_mut().shape_id = shape_id;
     Ok(reversed)
 }
 
