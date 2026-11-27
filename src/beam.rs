@@ -348,18 +348,7 @@ impl Beam {
             }
 
             if self.variant == BeamVariant::Initial {
-                if let Ok(flipped_face) = face.flipped() {
-                    let external_diff = Beam::new(
-                        flipped_face,
-                        n1,
-                        self.rec_count + 1,
-                        self.tir_count,
-                        field.clone(),
-                        BeamVariant::ExternalDiff,
-                        self.wavelength,
-                    );
-                    outputs.push(external_diff);
-                }
+                outputs.extend(self.external_diff_beams(face, n1, &field));
             }
 
             // untracked energy leaks can occur here if the amplitude matrix contains NaN values
@@ -417,6 +406,41 @@ impl Beam {
         }
 
         outputs
+    }
+
+    /// External diffraction beams on an intersection `face` of the initial
+    /// beam: the face flipped, with `field` arriving at its midpoint. The far
+    /// field takes simple faces only, so a face with holes (a face partly
+    /// shadowed by a nearer face inside it) is split into triangles first,
+    /// each with the field re-referenced to its own midpoint. The triangles
+    /// are cut from the unflipped face, whose ring matches its normal.
+    fn external_diff_beams(&self, face: &Face, n1: Complex<f32>, field: &Field) -> Vec<Beam> {
+        let pieces: Vec<(Face, Field)> = match face {
+            Face::Simple(_) => vec![(face.clone(), field.clone())],
+            Face::Complex { .. } => Face::earcut(face)
+                .into_iter()
+                .map(|tri| {
+                    let mut f = field.clone();
+                    f.propagate_displacement(&(tri.data().midpoint - face.data().midpoint), self.wavenumber());
+                    (tri, f)
+                })
+                .collect(),
+        };
+        pieces
+            .into_iter()
+            .filter_map(|(piece, f)| {
+                let flipped = piece.flipped().ok()?;
+                Some(Beam::new(
+                    flipped,
+                    n1,
+                    self.rec_count + 1,
+                    self.tir_count,
+                    f,
+                    BeamVariant::ExternalDiff,
+                    self.wavelength,
+                ))
+            })
+            .collect()
     }
 
     /// Uses the earcut function from the geom crate to convert a beam with
