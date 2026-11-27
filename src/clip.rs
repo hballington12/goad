@@ -734,14 +734,34 @@ pub struct Clipping<'a> {
     pub remaining: Vec<Face>,     // a list of remaining clips
     transform: Matrix4<f32>,      // a transform matrix to the clipping system
     itransform: Matrix4<f32>,     // a transform matrix from the clipping system
+    region: Option<usize>,        // shape the beam travels in (None: the medium)
     is_done: bool,                // whether or not the clipping has been computed
     pub stats: Option<Stats>,     // statistics about the clipping result
 }
 
 impl<'a> Clipping<'a> {
-    /// A new clipping object.
-    /// If `clip` exists inside `geom`, it is ommitted from the subjects.
+    /// A new clipping object for a beam on `clip` that is not tracked by a
+    /// beam: its region is the one an outward-wound `clip` face implies (the
+    /// face's shape when the beam moves against the face normal, its parent
+    /// otherwise). If `clip` exists inside `geom`, it is ommitted from the subjects.
     pub fn new(geom: &'a mut Geom, clip: &'a mut Face, proj: &'a Vector3<f32>) -> Self {
+        let shape_id = clip.data().shape_id;
+        let region = if clip.data().normal.dot(proj) < 0.0 {
+            shape_id
+        } else {
+            shape_id.and_then(|id| geom.containment_graph.get_parent(id))
+        };
+        Self::new_in_region(geom, clip, proj, region)
+    }
+
+    /// A new clipping object for a beam on `clip` that travels in `region`
+    /// (None: the medium). If `clip` exists inside `geom`, it is ommitted from the subjects.
+    pub fn new_in_region(
+        geom: &'a mut Geom,
+        clip: &'a mut Face,
+        proj: &'a Vector3<f32>,
+        region: Option<usize>,
+    ) -> Self {
         let mut clipping = Self {
             geom,
             clip,
@@ -750,6 +770,7 @@ impl<'a> Clipping<'a> {
             remaining: Vec::new(),
             transform: Matrix4::zeros(),
             itransform: Matrix4::zeros(),
+            region,
             is_done: false,
             stats: None,
         };
@@ -775,19 +796,10 @@ impl<'a> Clipping<'a> {
         let mut subjects = Vec::new();
 
         let clip_shape_id = self.clip.data().shape_id;
-        let internal = if self.clip.data().normal.z > 0.0 {
-            true
-        } else {
-            false
-        };
-
-        // Innermost shape that contains the beam: the clip shape for a beam
-        // inside it, otherwise the clip shape's parent (None: outside everything).
-        let beam_region = if internal {
-            clip_shape_id
-        } else {
-            clip_shape_id.and_then(|id| self.geom.containment_graph.get_parent(id))
-        };
+        // Innermost shape that contains the beam (None: the medium). The beam
+        // is internal when it travels in the shape of the face it sits on.
+        let beam_region = self.region;
+        let internal = beam_region.is_some() && beam_region == clip_shape_id;
         let beam_shape = beam_region.and_then(|id| self.geom.shapes.iter().find(|s| s.id == Some(id)));
         // Propagation direction in the clipping frame.
         let prop = (self.transform.fixed_view::<3, 3>(0, 0) * *self.proj).normalize();

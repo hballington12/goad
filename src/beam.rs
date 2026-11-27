@@ -110,19 +110,32 @@ pub fn classify_output(input: &BeamVariant, output: &BeamVariant) -> Option<Outp
 }
 
 impl Beam {
-    /// Determines the refractive index of the second medium when a beam intersects with a face.
-    fn get_n2(
-        &self,
-        geom: &Geom,
-        face: &Face,
-        normal: Vector3<f32>,
-        medium_refr_index: Complex<f32>,
-    ) -> Complex<f32> {
+    /// Whether the beam leaves the shape of `face` there: true when the beam
+    /// travels in that shape or in a shape inside it, false when it enters it.
+    fn leaves(&self, geom: &Geom, face: &Face) -> bool {
         let id = face.data().shape_id.unwrap();
-        if normal.dot(&self.field.prop()) < 0.0 {
-            geom.shapes[id].refr_index
-        } else {
+        self.region
+            .is_some_and(|r| geom.shapes[r].is_within(geom, Some(id)))
+    }
+
+    /// Determines the refractive index of the second medium when a beam intersects with a face.
+    fn get_n2(&self, geom: &Geom, face: &Face, medium_refr_index: Complex<f32>) -> Complex<f32> {
+        let id = face.data().shape_id.unwrap();
+        if self.leaves(geom, face) {
             geom.n_out(id, medium_refr_index)
+        } else {
+            geom.shapes[id].refr_index
+        }
+    }
+
+    /// Region of the beam transmitted through `face`: the parent of the face's
+    /// shape when the beam leaves it, the shape itself when it enters.
+    fn transmitted_region(&self, geom: &Geom, face: &Face) -> Option<usize> {
+        let id = face.data().shape_id.unwrap();
+        if self.leaves(geom, face) {
+            geom.containment_graph.get_parent(id)
+        } else {
+            Some(id)
         }
     }
 
@@ -225,7 +238,7 @@ impl Beam {
         area_threshold: f32,
     ) -> Result<(Vec<Beam>, f32)> {
         let prop = self.field.prop();
-        let mut clipping = Clipping::new(geom, &mut self.face, &prop);
+        let mut clipping = Clipping::new_in_region(geom, &mut self.face, &prop, self.region);
         clipping.clip(area_threshold)?;
 
         self.clipping_area = clipping
@@ -262,7 +275,7 @@ impl Beam {
         for face in &intersections {
             let normal = face.data().normal;
             let theta_i = normal.dot(&self.field.prop()).abs().clamp(-1.0, 1.0).acos();
-            let n2 = self.get_n2(geom, face, normal, medium_refr_index);
+            let n2 = self.get_n2(geom, face, medium_refr_index);
             let mut field = if legacy_interface() {
                 let e_perp = self.get_e_perp(&normal);
                 self.field.new_from_e_perp(&e_perp)
@@ -393,11 +406,13 @@ impl Beam {
                 self.interface_mixed += p_in - p_out;
             }
 
-            if refracted.is_some() {
-                outputs.push(refracted.unwrap());
+            if let Some(mut refracted) = refracted {
+                refracted.region = self.transmitted_region(geom, face);
+                outputs.push(refracted);
             }
-            if reflected.is_some() {
-                outputs.push(reflected.unwrap());
+            if let Some(mut reflected) = reflected {
+                reflected.region = self.region;
+                outputs.push(reflected);
             }
         }
 
@@ -426,7 +441,7 @@ impl Beam {
                         field.propagate_displacement(&d, beam.wavenumber());
                     }
 
-                    let new_beam = Beam::new(
+                    let mut new_beam = Beam::new(
                         face,
                         beam.refr_index,
                         beam.rec_count,
@@ -435,6 +450,7 @@ impl Beam {
                         beam.variant.clone(),
                         beam.wavelength,
                     );
+                    new_beam.region = beam.region;
 
                     outputs.push(new_beam);
                 }
@@ -719,7 +735,7 @@ impl Beam {
                     field.propagate_displacement(&d, self.wavenumber());
                 }
 
-                Some(Beam::new(
+                let mut beam = Beam::new(
                     remainder,
                     self.refr_index,
                     self.rec_count,
@@ -727,7 +743,9 @@ impl Beam {
                     field,
                     BeamVariant::OutGoing,
                     self.wavelength,
-                ))
+                );
+                beam.region = self.region;
+                Some(beam)
             })
             .collect();
 
@@ -762,6 +780,9 @@ pub struct Beam {
     /// never-run clip cannot masquerade as a real zero-area result.
     pub clipping_area: Option<f32>,
     pub variant: BeamVariant, // type of beam, e.g. initial, default, outgoing, external diff
+    /// Shape the beam travels in (None: the medium). Set by the interaction
+    /// that creates the beam; decides whether a face it meets is entered or left.
+    pub region: Option<usize>,
     pub wavelength: f32,
 }
 
@@ -779,6 +800,7 @@ impl PartialEq for Beam {
             && self.interface_mixed == other.interface_mixed
             && self.clipping_area == other.clipping_area
             && self.variant == other.variant
+            && self.region == other.region
             && self.wavelength == other.wavelength
     }
 }
@@ -814,6 +836,7 @@ impl Beam {
             interface_mixed: 0.0,
             clipping_area: None,
             variant,
+            region: None,
             wavelength,
         }
     }
@@ -876,6 +899,7 @@ impl Beam {
             interface_mixed: self.interface_mixed,
             clipping_area: self.clipping_area,
             variant: self.variant.clone(),
+            region: self.region,
             wavelength: self.wavelength,
         })
     }
