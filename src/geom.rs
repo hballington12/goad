@@ -1315,14 +1315,25 @@ impl Geom {
         Ok(())
     }
 
+    /// Mean over shapes of the mean of each shape's distinct vertex positions
+    /// (summed in f64). Distinct positions make the centre the same for a
+    /// mesh with shared vertices and one with a vertex list per face.
     pub fn centre_of_mass(&self) -> Point3<f32> {
-        let mut centre = Point3::origin();
+        let mut centre = Vector3::<f64>::zeros();
 
         for shape in &self.shapes {
-            centre += calculate_center_of_mass(&shape.vertices).coords;
+            let mut seen = std::collections::HashSet::new();
+            let mut sum = Vector3::<f64>::zeros();
+            for v in &shape.vertices {
+                if seen.insert([(v.x + 0.0).to_bits(), (v.y + 0.0).to_bits(), (v.z + 0.0).to_bits()]) {
+                    sum += Vector3::new(v.x as f64, v.y as f64, v.z as f64);
+                }
+            }
+            centre += sum / seen.len() as f64;
         }
 
-        centre / self.num_shapes as f32
+        let c = centre / self.num_shapes as f64;
+        Point3::new(c.x as f32, c.y as f32, c.z as f32)
     }
 
     /// Returns the refractive outside a shape
