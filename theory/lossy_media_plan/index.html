@@ -1,0 +1,1224 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="GOAD is a Rust/Python library for simulating geometric optics with aperture diffraction.">
+      
+      
+        <meta name="author" content="Harry Ballington">
+      
+      
+        <link rel="canonical" href="https://hballington12.github.io/goad/theory/lossy_media_plan/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../img/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Plan: beam tracing in lossy media - GOAD</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#plan-beam-tracing-in-lossy-media" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="GOAD" class="md-header__button md-logo" aria-label="GOAD" data-md-component="logo">
+      
+  <img src="../../img/favicon.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            GOAD
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Plan: beam tracing in lossy media
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/hballington12/goad" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Github
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Welcome to GOAD
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../settings/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Settings
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../results/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Results
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../checks/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Checks
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../convergence/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Convergence
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  API Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/backscattering/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="GOAD" class="md-nav__button md-logo" aria-label="GOAD" data-md-component="logo">
+      
+  <img src="../../img/favicon.png" alt="logo">
+
+    </a>
+    GOAD
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/hballington12/goad" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Github
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Welcome to GOAD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../convergence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Convergence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Examples
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/backscattering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backscattering Case Study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/fixed-orientation-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed-Orientation Scattering Patterns
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0-notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. Notation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-target-physics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Target physics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-scope-decision-needed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Scope decision needed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-fallback-requirement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Fallback requirement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-phases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Phases
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Phases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#phase-a-theory-note-typst" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase A: theory note (typst)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-b-numerical-validation-harness-python-before-any-rust" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase B: numerical validation harness (Python, before any Rust)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-c-cross-validation-against-pgom-and-adda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase C: cross-validation against PGOM and ADDA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-d-implementation-plan-rust-only-after-a-c-hold" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase D: implementation plan (Rust, only after A-C hold)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-known-open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Known open questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="plan-beam-tracing-in-lossy-media">Plan: beam tracing in lossy media</h1>
+<p>Status: draft for discussion, 2026-08-16.</p>
+<p>Sources, all in agreement on the target physics:</p>
+<ul>
+<li>Chang, Walker, Hopcraft (2005), JQSRT 96, 327-341. Transcribed in
+  <code>chang2005_absorbing_ray_tracing.md</code>. Cited below as "Chang (N)".</li>
+<li>The IITM PGOM Fortran reference code
+  (<code>~/codes/IITM_PGOM_Computational_Program/PGOM_Aggregates</code>), which
+  implements the Chang machinery in a polygon-beam tracer and cites
+  Chang eq. (10) directly in <code>permittivity.f90</code>. Cited as "PGOM".</li>
+<li>The existing GOAD edge-sum note <code>stable_fraunhofer_edge_sum.typ</code>,
+  whose outlook section already covers the linear-exponential aperture
+  profile by analytic continuation.</li>
+<li>The GOAD reference paper (<code>~/Documents/work/post-doc/goad-bench/
+  manuscript-submission/main.tex</code>), which fixes the notation the theory
+  note should use and whose Appendix B provides ADDA absorbing
+  benchmarks. Cited as "paper".</li>
+</ul>
+<h2 id="0-notation">0. Notation</h2>
+<p>Adopt the paper's notation throughout the theory note; the beam tuple
+<code>b = (F_b, k_hat_b, e_perp_b, S_b, phi_b, n_tilde_b)</code>, the propagation
+factor <code>T(d)</code>, the near-field master equation
+<code>S_R = F_R . R . T(d) . S_b</code>, the Karczewski entries <code>(a_b, c_b)</code>, and
+the contour Fraunhofer factor <code>F_cal_b</code>. Two clashes with Chang must be
+resolved up front:</p>
+<ul>
+<li>Chang's imaginary index <code>kappa</code> is the paper's <code>n'</code>. Use <code>n'</code>.</li>
+<li>Chang's apparent indices <code>(N, K)</code> collide with the paper's
+  aperture-frame beam direction <code>K_hat = (K_x, K_y, K_z)</code>. Proposal:
+  keep Chang's <code>N</code> for the apparent real index and rename Chang's <code>K</code>
+  to <code>N'</code> (apparent imaginary index), mirroring the <code>n, n'</code> pairing.
+  The pair <code>(N, N')</code> with inhomogeneity angle <code>alpha</code> then extends the
+  beam tuple naturally.</li>
+</ul>
+<h2 id="1-target-physics">1. Target physics</h2>
+<p>A beam inside a lossy medium is an inhomogeneous plane wave. Its state
+beyond what GOAD currently tracks:</p>
+<ul>
+<li>Apparent indices <code>(N, K)</code> with <code>N^2 - K^2 = n^2 - kappa^2</code> and
+  <code>N K cos(alpha) = n kappa</code> (Chang (3)), where <code>alpha</code> is the angle
+  between the constant-phase normal <code>e</code> and the constant-amplitude
+  normal <code>f</code>.</li>
+<li>The attenuation direction <code>f</code> is independent state. After entry from
+  a lossless host, <code>f = -n_hat</code> of the entry facet, not the ray
+  direction (PGOM <code>diff_refl.f90</code>).</li>
+<li>Equivalent formulation carried per beam: a real absorption vector <code>A</code>
+  with amplitude proportional to <code>exp(-k0 A . r)</code> across the wavefront.
+  <code>A</code> is what survives projection onto each new facet and is the
+  natural GOAD representation (one covector per beam, no per-vertex
+  state required until diffraction time).</li>
+</ul>
+<p>Interface transfer rules:</p>
+<ul>
+<li>Generalised Snell: two laws, <code>N1 sin(theta_i) = N2 sin(theta_t)</code> and
+  <code>K1 sin(psi_i) = K2 sin(psi_t)</code> (Chang (9)), with <code>N2</code> from the
+  quartic Chang (10) via the invariants
+  <code>Ns = N1 sin(theta_i)</code>, <code>Ks = K1 sin(psi_i)</code>, and the tangential
+  azimuth <code>cos(phi)</code> between phase and attenuation directions. Closed
+  form of the solution: PGOM <code>permittivity.f90:32-49</code>.</li>
+<li>Transmitted and reflected directions for both <code>e</code> and <code>f</code>:
+  Chang (12).</li>
+<li>Fresnel: Chang (14), everything in terms of the complex normal
+  wavevector component <code>k . n_hat = k0 (N cos(theta) + i K cos(psi))</code>.
+  Reduces to the current <code>fresnel.rs</code> when the incident wave is
+  homogeneous.</li>
+<li>No hard TIR in lossy media (Chang section 4). The solver form
+  guarantees <code>sin(theta_t) &lt;= 1</code>; the lossless evanescent case is a
+  limit branch, not an angular test.</li>
+</ul>
+<p>Path loss and power:</p>
+<ul>
+<li>Attenuation along the ray is <code>exp(-k0 K l cos(alpha))</code>, not
+  <code>exp(-k0 kappa l)</code> (Chang (15)). The standard method overestimates
+  absorption.</li>
+<li>Path length varies linearly across the beam cross-section, so the
+  exit aperture carries an exact linear-exponential amplitude ramp.</li>
+<li>Flux factor is the apparent index <code>N</code>, not <code>n.re</code>
+  (PGOM <code>refraction.f90:144-151</code>).</li>
+<li>Absorption-weighted effective cross-section
+  <code>D_eff = integral over aperture of exp(-2 T(r)) dA</code>, computed exactly
+  by a Stokes-theorem edge sum since <code>T</code> is linear
+  (PGOM <code>refraction.f90:458-509</code>). Absorbed power per bounce is the
+  difference of <code>D_eff</code> between successive interfaces.</li>
+</ul>
+<p>Far field:</p>
+<ul>
+<li>The aperture integral with the ramp is the analytic continuation of
+  the existing edge sum, <code>A_0(p - i mu, q - i nu)</code>, with <code>(mu, nu)</code> the
+  projection of <code>A</code> onto the aperture plane
+  (edge-sum note, outlook; PGOM <code>refraction.f90:511-720</code> implements
+  exactly this with a complex-argument <code>phi</code> function).</li>
+</ul>
+<h2 id="2-scope-decision-needed">2. Scope decision needed</h2>
+<p>Absorbing particle in a non-absorbing host is the primary target (ice
+and dust at infrared wavelengths). The general two-lossy-media
+formalism (Chang (10)) costs nothing extra at interior interfaces, so
+we carry it. An absorbing <em>host</em> medium raises separate conceptual
+issues in the far field (extinction of the scattered wave on the way
+to infinity, cf. the Mie-in-absorbing-media literature) and is out of
+scope for this round; the settings already accept a complex
+<code>medium_refr_index</code>, so we must decide whether to reject <code>im != 0</code>
+loudly or keep the current approximate behaviour with a warning.</p>
+<h2 id="3-fallback-requirement">3. Fallback requirement</h2>
+<p>The generalisation must collapse to the current physics symbolically
+when <code>kappa = 0</code>, not just numerically:</p>
+<ul>
+<li><code>K = 0</code>, <code>N = n</code>, <code>alpha</code> irrelevant, <code>A = 0</code>.</li>
+<li>Chang (10) reduces to real Snell; verified in the low-absorption
+  expansions Chang (16)-(17).</li>
+<li>Chang (14) reduces to the current complex-cos-theta-t Fresnel,
+  including the TIR phase behaviour (the current <code>fresnel.rs</code> is
+  already the homogeneous-incident-wave special case).</li>
+<li><code>D_eff</code> reduces to <code>area x cos(theta)</code>, the current <code>csa()</code>.</li>
+<li>The complex-argument edge sum at real argument is the current
+  <code>polygon_ft</code> term by term.</li>
+</ul>
+<p>Design intent: one general code path that collapses, rather than a
+lossy/lossless branch at every site. A cheap <code>A == 0</code> fast path is
+allowed only where profiling justifies it, and must be bit-compatible
+or tolerance-tested against the general path.</p>
+<p>The error budget for when the current physics suffices is quantified
+in Chang section 3: direction and path loss deviate at second order in
+<code>x = kappa / n</code>, Fresnel amplitudes at first order. Guidelines:
+rigorous treatment needed for <code>x &gt; 0.01</code> when polarisation matters;
+the standard approach holds to about 1 percent for unpolarised
+quantities up to <code>x ~ 0.07</code>.</p>
+<h2 id="4-phases">4. Phases</h2>
+<h3 id="phase-a-theory-note-typst">Phase A: theory note (typst)</h3>
+<p>Derive, in GOAD's beam-and-aperture language, self-contained:</p>
+<ol>
+<li>Beam state: <code>(N, K, e, f)</code> or equivalently <code>(N, A)</code>; the relation
+   between the two; what must be stored versus recomputed.</li>
+<li>Interface transfer for <code>e</code>, <code>f</code>, <code>N</code>, <code>K</code> (Chang (9), (10), (12)),
+   including the closed-form quartic solution and its branches
+   (lossless, evanescent, normal incidence where <code>f_t = -n_hat</code>).</li>
+<li>Generalised Fresnel (Chang (14)) and its reduction to <code>fresnel.rs</code>.</li>
+<li>Per-beam attenuation: winding <code>A</code> through propagation
+   (facet update <code>A &lt;- A + (N_i - A.e) n_hat / (e.n_hat)</code>, PGOM
+   <code>beam_clipping.f90:1873</code>), projection into the new facet plane,
+   re-referencing on beam splitting.</li>
+<li>Power: flux with <code>N</code>, <code>D_eff</code> edge sum, absorbed power as <code>D_eff</code>
+   differences, and consistency with the optical theorem.</li>
+<li>Far field: complex-argument edge sum. Redo the stability analysis
+   of <code>stable_fraunhofer_edge_sum.typ</code> for complex <code>(p, q)</code>: the
+   <code>DIFFERENCE_THRESHOLD</code> crossover, the small-argument moment limit,
+   and the branch selection all need revisiting when the argument has
+   an imaginary part (the difference form gains a real exponential
+   ratio, which changes the cancellation analysis).</li>
+<li>Symbolic fallback proofs (section 3 above), one per formula.</li>
+</ol>
+<h3 id="phase-b-numerical-validation-harness-python-before-any-rust">Phase B: numerical validation harness (Python, before any Rust)</h3>
+<ol>
+<li>Extend <code>fraunhofer_limit_check.py</code>: f64 brute-force quadrature of
+   the ramped aperture integral versus the complex-argument edge sum in
+   f32, over a sweep of ramp strengths <code>|mu| r_max</code> from 0 to the
+   strongest physically reachable value (set by <code>kappa</code> and particle
+   size; establish that bound in Phase A).</li>
+<li>Lossy wedge reproduction: implement Chang section 4 analytically
+   (output angle, <code>(N, K)</code> curves, transmittances, attenuation
+   coefficient <code>d</code>) and reproduce Figs. 3-7 qualitatively; this
+   validates the interface-transfer chain end to end with no beam
+   tracing involved.</li>
+<li>Fresnel checks: Chang (18)-(20) low-absorption expansions as series
+   checks against the general formula; Brewster-angle residual (20);
+   lossless TIR phase agreement with current <code>fresnel.rs</code>.</li>
+<li>Interface-chain invariant test: trace a closed polygon of
+   interfaces and confirm <code>(Ns, Ks, cos phi)</code> bookkeeping conserves
+   the tangential wavevector at every step.</li>
+</ol>
+<h3 id="phase-c-cross-validation-against-pgom-and-adda">Phase C: cross-validation against PGOM and ADDA</h3>
+<p>STATUS (2026-08-17): C-ADDA (item 4) done and adopted as the canonical
+benchmark; results in <code>goad-bench/parts/branch-fix-comparison/</code>
+(three-way ADDA vs GOAD-old vs GOAD-fixed; the branch fix improves
+sigma_abs to -0.04%, S34/S11 MAE from 0.141 to 0.097 at n' = 0.01; the
+n' = 0.1 interior is optically dead so the fix is a no-op there and
+the residual discrepancy is non-interior physics).</p>
+<p>C-PGOM (items 1-3) attempted and PARKED, with these findings:</p>
+<ul>
+<li>The shipped example outputs are not reproducible: modern gfortran
+  seeds RANDOM_NUMBER from entropy, so their single random orientation
+  is unrecoverable, and PGOM aborts on an internal <code>eps &gt; 1</code> error for
+  some orientations (including our fixed test orientation for the
+  non-absorbing config; the absorbing config completed).</li>
+<li>The controlled-comparison recipe (for a future attempt): patch
+  main.f90 to hardcode BETA_ARR(1)/GAMMA_ARR(1) after the random
+  draw, rebuild per index config with <code>make</code> (mpifort), run with
+  <code>shape.obj</code> in cwd; output is 498 nonuniform theta rows,
+  phi-integrated, cols theta + s11..s44.</li>
+<li>BLOCKER: the PGOM 8-column aggregate is built from interpenetrating
+  columns (bbox overlaps of 100-300 units), generated internally by
+  GENERATE_HEXAGG. PGOM handles overlap via projected-outline merging;
+  GOAD's containment model requires non-overlapping closed volumes and
+  silently books 100% of input power to <code>trnc_clip</code> on this geometry
+  (found via a welded, planarized conversion of their obj export;
+  polygon-soup welding and planarization scripts were needed and the
+  recipe is recorded here). A true same-geometry comparison needs a
+  mesh boolean union of the eight prisms, or PGOM run on a
+  non-overlapping aggregate; both deferred.</li>
+<li>
+<p>Side finding for GOAD robustness: a geometry whose closed shells
+  overlap fails with all power in <code>trnc_clip</code> and no warning; the
+  loader or powers report should flag this.</p>
+</li>
+<li>
+<p>Run the PGOM 8-column aggregate example; it ships absorbing and
+   non-absorbing reference outputs
+   (<code>example_out_abs_8col.dat</code>, <code>example_out_nonabs_8col.dat</code>).</p>
+</li>
+<li>Run GOAD on the same geometry (<code>8col.obj</code>) at matched wavelength,
+   index, and orientation set, before and after the lossy rework.
+   Non-absorbing runs isolate baseline geometric differences;
+   absorbing runs then isolate the physics delta.</li>
+<li>Compare: phase function, extinction / scattering / absorption cross
+   sections, single-scattering albedo, and the polarisation elements
+   Chang flags as most sensitive (<code>S34</code>, <code>S43</code>).</li>
+<li>Re-run the paper's Appendix B absorbing benchmarks against the
+   existing ADDA references (hex column, <code>X = 63.4</code>, <code>n' = 0.01</code> and
+   <code>0.1</code>, fixed orientation). The <code>n' = 0.1</code> case sits at
+   <code>x = n'/n = 0.076</code>, right where Chang's error budget says the
+   standard method starts to fail visibly, so a before/after
+   comparison tests whether the rework recovers part of the reported
+   backscatter disagreement (-45% and +45% in the paper's Table 1).</li>
+</ul>
+<h3 id="phase-d-implementation-plan-rust-only-after-a-c-hold">Phase D: implementation plan (Rust, only after A-C hold)</h3>
+<p>Sketch, to be refined once the theory note is fixed:</p>
+<ul>
+<li><code>Field</code>/<code>Beam</code>: add the absorption vector <code>A</code> (and apparent index
+  <code>N</code> where <code>refr_index.re</code> is used as flux factor). Phase stays f64;
+  <code>A</code> is f32 like the rest.</li>
+<li><code>snell.rs</code>: replace <code>get_theta_t</code> with the <code>effectivem</code>-style solver
+  taking <code>(Ns, Ks, cos phi, n2, kappa2)</code>; keep the Macke port around
+  for regression comparison during transition.</li>
+<li><code>fresnel.rs</code>: generalised coefficients from complex normal
+  components.</li>
+<li><code>beam.rs</code>: remove the <code>(n2.re/n1.re).asin()</code> TIR branches in favour
+  of the general transfer (lossless TIR emerges as the limit); wind
+  <code>A</code> in <code>propagate</code>, project on facet change, re-reference in
+  <code>earcut</code> and <code>remainders_to_beams</code> alongside the existing phase
+  re-referencing.</li>
+<li><code>powers.rs</code> and <code>Beam::power()</code>: <code>N</code> as flux factor, <code>D_eff</code> in
+  place of <code>csa</code> where absorption is on, absorbed power as <code>D_eff</code>
+  differences replacing the current midpoint-intensity tally.</li>
+<li><code>diff2.rs</code>: <code>polygon_ft</code> over complex <code>(p, q)</code>; <code>EdgeData</code> gains the
+  aperture-plane ramp <code>(mu, nu)</code>; FOV logic reviewed (a strong ramp
+  concentrates the effective aperture and widens the diffraction
+  cone).</li>
+<li>Regression gate: full non-absorbing test suite must be unchanged
+  within tolerance; new absorbing tests pinned to Phase B/C reference
+  values.</li>
+</ul>
+<h2 id="5-known-open-questions">5. Known open questions</h2>
+<ul>
+<li>RESOLVED (Phase A): the beam carries the reduced wave vector
+  <code>w = N e + i A</code>; per-vertex exponents are evaluated lazily. See
+  <code>lossy_media_beam_tracing.typ</code>.</li>
+<li>RESOLVED (user decision, 2026-08-16): polarisation bases go complex
+  (bivector), as PGOM carries; no real-basis approximation in the
+  implementation target.</li>
+<li>Interaction with the external diffraction path
+  (<code>BeamVariant::ExternalDiff</code>): those beams live in the host medium;
+  with a lossless host they carry no ramp and are untouched.</li>
+<li><code>absorbed_power</code> currently accumulates during tracing per
+  intersection; the <code>D_eff</code>-difference ledger changes where that tally
+  lives. Energy-conservation reporting (<code>powers</code>) must remain
+  interpretable mid-transition.</li>
+<li>Distortion / roughness features: facet-level distortion changes the
+  entry normal and therefore <code>A</code>; confirm no hidden assumption that
+  attenuation is isotropic per shape.</li>
+<li>How far the f32 budget stretches: <code>T(r)</code> exponents are differences
+  of large numbers for big particles; check whether the <code>A . r</code>
+  evaluation needs the same f64 care as <code>phase</code>.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.sections", "navigation.instant", "navigation.tabs", "navigation.tabs.sticky", "navigation.footer", "navigation.indexes", "content.tabs.link", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

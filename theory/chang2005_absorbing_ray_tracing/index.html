@@ -1,0 +1,1157 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="GOAD is a Rust/Python library for simulating geometric optics with aperture diffraction.">
+      
+      
+        <meta name="author" content="Harry Ballington">
+      
+      
+        <link rel="canonical" href="https://hballington12.github.io/goad/theory/chang2005_absorbing_ray_tracing/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../img/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Chang et al. (2005) — Ray tracing in absorbing media - GOAD</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chang-et-al-2005-ray-tracing-in-absorbing-media" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="GOAD" class="md-header__button md-logo" aria-label="GOAD" data-md-component="logo">
+      
+  <img src="../../img/favicon.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            GOAD
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chang et al. (2005) — Ray tracing in absorbing media
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/hballington12/goad" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Github
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Welcome to GOAD
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../settings/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Settings
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../results/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Results
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../checks/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Checks
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../convergence/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Convergence
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  API Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/backscattering/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="GOAD" class="md-nav__button md-logo" aria-label="GOAD" data-md-component="logo">
+      
+  <img src="../../img/favicon.png" alt="logo">
+
+    </a>
+    GOAD
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/hballington12/goad" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Github
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Welcome to GOAD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../convergence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Convergence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Examples
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/backscattering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backscattering Case Study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/fixed-orientation-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed-Orientation Scattering Patterns
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Abstract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-physical-basis-of-ray-tracing-in-absorbing-media" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Physical basis of ray tracing in absorbing media
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Physical basis of ray tracing in absorbing media">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-inhomogeneous-plane-wave-solution-to-maxwells-equations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1. Inhomogeneous plane wave solution to Maxwell's equations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-planar-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2. Planar interface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.2. Planar interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#221-snells-law" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2.1. Snell's law
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#222-fresnel-coefficients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2.2. Fresnel coefficients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#223-path-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2.3. Path loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-low-absorption-case" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Low absorption case
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-refraction-by-a-lossy-wedge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Refraction by a lossy wedge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-monte-carlo-simulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Monte Carlo simulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-summary-and-conclusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Summary and conclusion
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acknowledgements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Acknowledgements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#uncertain-readings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Uncertain readings
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="chang-et-al-2005-ray-tracing-in-absorbing-media">Chang et al. (2005) — Ray tracing in absorbing media</h1>
+<blockquote>
+<p><strong>Transcription for GOAD theory work.</strong>
+Source file: <code>Chang 2005 Ray tracing in absorbing media.pdf</code>
+Transcribed: 2026-08-16</p>
+<p>This is a faithful markdown/LaTeX transcription of the mathematical content and
+section structure of the paper. Equation numbers match the original so that
+later work can cite e.g. "Chang eq. (12)". Purely bibliographic content (full
+reference list) is omitted and figure captions are given briefly. Uncertain
+readings are marked <code>[?]</code> and collected at the bottom of the file.</p>
+</blockquote>
+<hr />
+<p><strong>Ray tracing in absorbing media</strong></p>
+<p>Peter C.Y. Chang, J.G. Walker, K.I. Hopcraft</p>
+<ul>
+<li>School of Electrical and Electronic Engineering, University of Nottingham, University Park, Nottingham, NG7 2RD, UK</li>
+<li>Theoretical Mechanics Division, School of Mathematical Sciences, University of Nottingham, University Park, Nottingham, NG7 2RD, UK</li>
+</ul>
+<p><em>Journal of Quantitative Spectroscopy &amp; Radiative Transfer</em> <strong>96</strong> (2005) 327–341.
+Received 8 October 2004; accepted 23 December 2004. doi:10.1016/j.jqsrt.2005.01.001</p>
+<h2 id="abstract">Abstract</h2>
+<p>In ray tracing, it is standard practice to consider solely the real part of any medium's refractive index for determining the changes in a ray's direction at the interface between two media. Any absorption is accounted for by reducing the intensity or weight of the ray in accordance with its propagation distance. This practice is adequate at optical wavelengths where absorption is generally very low but in the infrared and other regimes absorption can be significant and refraction angles and reflectances can deviate substantially from lossless cases. We calculate the quantitative consequence of a more rigorous approach to ray tracing for a lossy wedge and explore the potential differences in results from a Monte Carlo simulation of reflection from a rough, lossy surface. Comparisons between the traditional and complex ray tracing approaches are made and show that there can be significant discrepancies.</p>
+<p><em>Keywords:</em> Ray tracing; Lossy media; Inhomogeneous plane waves; Rough surface scattering</p>
+<hr />
+<h2 id="1-introduction">1. Introduction</h2>
+<p>Ray tracing is used commonly as a tool for calculating the response of a scene to light. The scenarios can include computer-generated imagery [1], single scattering and multiple scattering situations. In a single scattering scenario, the representative object can be a composite of smaller objects and/or have a complicated geometry [2–4]. Multiple scattering effects are important for propagation through turbid media, from structured and rough surfaces [5–7], and for thermal systems [8,9].</p>
+<p>The usual assumptions underlying ray tracing are that geometrical optics applies, all intervening media are uniform and dielectric and all interfaces are planar. The first assumption implies that the wavelength of light is short compared with other scales in the scene. The second restricts the media to be homogeneous and non-absorbing. Note that classically dielectrics are defined as non-conductors and have no internal loss mechanism (their electric susceptibility is real) at frequencies far from atomic and molecular resonances. These first two assumptions allow us to use rays to represent the propagation of light. The third implies that curved surfaces are approximated to be locally flat at points where rays intersect them. Together these restrictions permit the use of Snell's law and Fresnel coefficients for calculating a ray's properties on its interaction with any surface in the scene. If there are inhomogeneities in the media or the surfaces encountered have large curvatures, higher order corrections to the ray have to be applied using the eikonal equation [10].</p>
+<p>Strong absorption can occur in electrically conductors and semiconductors [11], biological systems such as human tissue and industrial systems such as engines and furnaces where radiative transfer could be the dominant means of energy transport [9].</p>
+<p>In absorbing media, there are three separate problems that need to be addressed. The familiar Snell's law and Fresnel formulae are no longer valid and a ray is attenuated along its path. It is common for the first two problems to be neglected by using the real part of the refractive indices that describe the media alone. The path loss is accounted for by a simple exponential law. This will be shown to be inadequate because they rely on ad hoc simplifications. We shall refer to this traditional approach as the 'standard' method: see, for example, Refs. [4,7].</p>
+<p>The following sections will detail the physics for a more rigorous approach, examine the low absorption case, illustrate the differences with a quantitative study of light passing through a lossy wedge and finally the scattering from a rough lossy surface is studied with a Monte Carlo ray tracing model.</p>
+<hr />
+<h2 id="2-physical-basis-of-ray-tracing-in-absorbing-media">2. Physical basis of ray tracing in absorbing media</h2>
+<p>Geometrical optics is based on the solution to Maxwell's equations for electromagnetic radiation of short wavelength. For a homogeneous medium, it approximates light propagation with a ray whose direction coincides with the normal to planes of constant phase of a travelling plane wave.</p>
+<p>The problem of solving Maxwell's equations for plane waves travelling through an interface is canonical. However, when there is absorption or loss in one or both media separated by the interface, it is only recently that the problem has been completely settled [3,12–22]. The definitive paper is by Dupertuis et al. [21] which clarified some of the issues surrounding propagation between two absorbing media and pointed out flaws in previous work. We use this paper's results to derive the more rigorous ray tracing method and discuss the predicted discrepancies between it and the traditional approach for two readily realisable instances. There is also a "high-frequency" solution derived by Yang and Liou [2]. Owing to the complex nature of the refractive index, the wave vector is also complex and hence the plane waves supported by lossy media are inhomogeneous — that is, the normals to the planes of constant phase and constant amplitude do not coincide.</p>
+<p>The inhomogeneity leads to longitudinal components of the electric and magnetic field vectors and this makes it more difficult to find formulae equivalent to the Fresnel formulae for dielectric media. Many textbooks and papers gloss over the problem of two absorbing media and even present a complex version of Snell's law which is correct only under certain conditions.</p>
+<p>The rest of this section reviews the derivation of the generalized Snell's law and Fresnel formulae. Results are presented that form the basis of a more rigorous ray tracing methodology.</p>
+<h3 id="21-inhomogeneous-plane-wave-solution-to-maxwells-equations">2.1. Inhomogeneous plane wave solution to Maxwell's equations</h3>
+<p>Maxwell's equations for a homogeneous, isotropic, linear, stationary and charge-free system are</p>
+<p>$$\nabla \wedge \mathbf{E}(\mathbf{r},t) = -\mu\,\partial_t \mathbf{H}(\mathbf{r},t), \qquad \nabla \cdot \mathbf{E}(\mathbf{r},t) = 0,$$</p>
+<p>$$\nabla \wedge \mathbf{H}(\mathbf{r},t) = \varepsilon\,\partial_t \mathbf{E}(\mathbf{r},t) + \sigma \mathbf{E}(\mathbf{r},t), \qquad \nabla \cdot \mathbf{H}(\mathbf{r},t) = 0. \tag{1}$$</p>
+<p>An absorbing or lossy medium can be modelled with a complex refractive index $\tilde{n} = n + \mathrm{i}k$.[?1] For plane wave solutions, we impose $\mathbf{E}(\mathbf{r},t) = \mathbf{E}\exp(\mathrm{i}\mathbf{k}\cdot\mathbf{r} - \mathrm{i}\omega t)$ and $\mathbf{H}(\mathbf{r},t) = \mathbf{H}\exp(\mathrm{i}\mathbf{k}\cdot\mathbf{r} - \mathrm{i}\omega t)$, and obtain</p>
+<p>$$\mathbf{k} \wedge \mathbf{E} = \mu\omega\mathbf{H}, \qquad \mathbf{k}\cdot\mathbf{E} = 0,$$</p>
+<p>$$\mathbf{k} \wedge \mathbf{H} = -\tilde{\varepsilon}\omega\mathbf{E}, \qquad \mathbf{k}\cdot\mathbf{H} = 0, \tag{2}$$</p>
+<p>where $\tilde{\varepsilon} = \varepsilon + \mathrm{i}\sigma/\omega = \varepsilon_0\tilde{n}^2$.</p>
+<p>Assuming the medium is non-magnetic ($\mu = \mu_0$), the wave vector $\mathbf{k} = k_0(N\mathbf{e} + \mathrm{i}K\mathbf{f})$ is complex for $k_0 = \omega/c$ and $c^2 = 1/\varepsilon_0\mu_0$. From Eqs. (2), it can be shown that the wave vector's components obey</p>
+<p>$$N^2 - K^2 = n^2 - \kappa^2 \quad\text{and}\quad NK\mathbf{e}\cdot\mathbf{f} = n\kappa, \tag{3}$$</p>
+<p>where $\mathbf{e}$ and $\mathbf{f}$ are unit normals to the planes of constant phase and amplitude, respectively. Note that $\mathbf{E}$ and $\mathbf{H}$ are also complex vectors. Complex vectors are known as bivectors [23] and obey the usual identities involving scalar and vector products.</p>
+<p>As a consequence of Eqs. (3), plane waves can be inhomogeneous when the medium is lossy and the normals to the planes of constant phase and the planes of constant amplitude no longer coincide. The associated ray is complex with its real part perpendicular to surfaces of constant phase and its imaginary part perpendicular to surfaces of constant amplitude.</p>
+<p>$N$ and $K$ can be interpreted as effective or <em>apparent</em> refractive indices. Defining $\cos\alpha = \mathbf{e}\cdot\mathbf{f}$,</p>
+<p>$$N^2 = \tfrac{1}{2}!\left[\,n^2 - \kappa^2 + \sqrt{(n^2 - \kappa^2)^2 + 4!\left(\frac{n\kappa}{\cos\alpha}\right)^{!2}}\,\right] \tag{4}$$</p>
+<p>and $K$ can be obtained from (3). Eq. (4) determines $N$ when given the refractive index $\tilde{n}$ and the inhomogeneity angle $\alpha$.</p>
+<p>An alternative formulation is to define $\mathbf{k} = k_0\tilde{n}\mathbf{g}$, where $\mathbf{g}\cdot\mathbf{g} = 1$. The complex unit vector $\mathbf{g}$ can be resolved into real and imaginary components</p>
+<p>$$\mathbf{g} = \cosh\beta\,\mathbf{g}<em>\parallel + \mathrm{i}\sinh\beta\,\mathbf{g}</em>\perp \tag{5}$$</p>
+<p>with $\mathbf{g}<em>\parallel\cdot\mathbf{g}</em>\parallel = \mathbf{g}<em>\perp\cdot\mathbf{g}</em>\perp = 1$ and $\mathbf{g}<em>\parallel\cdot\mathbf{g}</em>\perp = 0$. The inhomogeneity parameter $\beta$ acts in a similar manner to the angle $\alpha$ in Eq. (4). It can be seen from</p>
+<p>$$NK\mathbf{e}\wedge\mathbf{f} = \tfrac{1}{2}(n^2 + \kappa^2)\sinh 2\beta\,\mathbf{g}<em>\parallel\wedge\mathbf{g}</em>\perp \tag{6}$$</p>
+<p>that a wave is homogeneous when $\beta = 0$. In fact, we can derive a direct relationship between $\alpha$ and $\beta$:</p>
+<p>$$\sinh 2\beta = \frac{2n\kappa}{n^2 + \kappa^2}\tan\alpha \tag{7}$$</p>
+<p>by using (6) and (3) together with the fact that $\alpha \geqslant 0$ and the convention that $\beta \geqslant 0$. Note that in a lossless medium, $\kappa = 0$, there are two possibilities: $N = n$ and $K = 0$ or $\alpha = \pi/2$ (where $\beta$ is not determined by (7)). The first is the homogeneous case whilst the second case represents $\mathbf{f}$ being perpendicular to $\mathbf{e}$.</p>
+<h3 id="22-planar-interface">2.2. Planar interface</h3>
+<p>Consider two half spaces separated by a plane with normal $\mathbf{n}$ and let the two media have refractive indices $n_1,\kappa_1,n_2,\kappa_2$ with $\mathbf{k}<em>\mathrm{i},\mathbf{k}</em>\mathrm{r}$ and $\mathbf{k}<em>\mathrm{t}$ denoting the incident, reflected and transmitted wave vectors. The geometry is shown in Fig. 1: $\theta</em>\mathrm{i}$ and $\psi_\mathrm{i}$ are the incident angles for the real and imaginary parts of the wave vector. Without loss of generality, we can assume $\mathbf{f}<em>\mathrm{i}$ has an azimuthal angle $\phi</em>\mathrm{i}$.</p>
+<p><em>[Figure 1: geometry of the interface between two lossy media; the real part (with unit vector $\mathbf{e}$, angle $\theta$) and imaginary part (with unit vector $\mathbf{f}$, angles $\psi$ and azimuth $\phi$) of the incident and transmitted wave vectors are shown in separate diagrams (a) and (b).]</em></p>
+<h4 id="221-snells-law">2.2.1. Snell's law</h4>
+<p>Matching the phases of plane waves at the interface gives the boundary conditions</p>
+<p>$$\mathbf{n}\wedge\mathbf{k}<em>\mathrm{i} = \mathbf{n}\wedge\mathbf{k}</em>\mathrm{r} = \mathbf{n}\wedge\mathbf{k}_\mathrm{t} \tag{8}$$</p>
+<p>from which a generalized Snell's law follows:</p>
+<p>$$N_1\sin\theta_\mathrm{i} = N_2\sin\theta_\mathrm{t}, \qquad K_1\sin\psi_\mathrm{i} = K_2\sin\psi_\mathrm{t}, \tag{9}$$</p>
+<p>where the new apparent refractive indices can be calculated from the quartic equation</p>
+<p>$$N_2^4 - \left[N_s^2 + K_s^2 + (n_2^2 - \kappa_2^2)\right]N_2^2 + N_s^2 K_s^2 + (n_2^2 - \kappa_2^2)N_s^2 - (n_2\kappa_2 - N_s K_s\cos\phi_\mathrm{i})^2 = 0 \tag{10}$$</p>
+<p>with $N_s \equiv N_1\sin\theta_\mathrm{i}$, $K_s \equiv K_1\sin\psi_\mathrm{i}$. The normal components of the incident and reflected wave vectors satisfy</p>
+<p>$$\mathbf{n}\cdot\mathbf{k}<em>\mathrm{r} = -\mathbf{n}\cdot\mathbf{k}</em>\mathrm{i} \tag{11}$$</p>
+<p>and hence $\theta_\mathrm{r} = \pi - \theta_\mathrm{i}$, $\psi_\mathrm{r} = \pi - \psi_\mathrm{i}$ and $\phi_\mathrm{r} = \phi_\mathrm{i}$. Note that $\phi_\mathrm{t} = \phi_\mathrm{i}$ throughout.</p>
+<p>Therefore, the real and imaginary components of the wave vector have reflected and transmitted directions given by</p>
+<p>$$\mathbf{e}<em>\mathrm{r} = \mathbf{e}</em>\mathrm{i} - 2\cos\theta_\mathrm{i}\,\mathbf{n}, \qquad \mathbf{e}<em>\mathrm{t} = \frac{N_1\mathbf{e}</em>\mathrm{i}}{N_2} + \left(\cos\theta_\mathrm{t} - \frac{N_1\cos\theta_\mathrm{i}}{N_2}\right)\mathbf{n},$$</p>
+<p>$$\mathbf{f}<em>\mathrm{r} = \mathbf{f}</em>\mathrm{i} - 2\cos\psi_\mathrm{i}\,\mathbf{n}, \qquad \mathbf{f}<em>\mathrm{t} = \frac{K_1\mathbf{f}</em>\mathrm{i}}{K_2} + \left(\cos\psi_\mathrm{t} - \frac{K_1\cos\psi_\mathrm{i}}{K_2}\right)\mathbf{n}, \tag{12}$$</p>
+<p>where $\cos\theta_\mathrm{t}$ and $\cos\psi_\mathrm{t}$ have the same signs as $\cos\theta_\mathrm{i} = \mathbf{n}\cdot\mathbf{e}<em>\mathrm{i}$ and $\cos\psi</em>\mathrm{i} = \mathbf{n}\cdot\mathbf{f}_\mathrm{i}$, respectively. These equations allow us to trace the progress of a ray through any number of interfaces between absorbing media.</p>
+<h4 id="222-fresnel-coefficients">2.2.2. Fresnel coefficients</h4>
+<p>The integral form of Maxwell's equations give rise to continuity conditions at the interface. These are that the tangential components of $\mathbf{E}$ and $\mathbf{H}$ are continuous and that the normal components of $\tilde{\varepsilon}\mathbf{E}$ and $\mu\mathbf{H}$ are discontinuous due to surface charges and currents, respectively. To apply these conditions, we need to decompose the field vectors into components tangential and normal to the interface. Following Dupertuis et al. [21], we define a set of complex orthonormal vectors:</p>
+<p>$$\mathbf{h}_1 = \frac{\mathbf{n}\wedge\mathbf{k}}{\sqrt{(\mathbf{n}\wedge\mathbf{k})^2}}, \qquad \mathbf{h}_2 = \frac{\mathbf{k}\wedge\mathbf{h}_1}{k_0\tilde{n}}. \tag{13}$$</p>
+<p>The projections of the field vectors on $\mathbf{h}_1$ and $\mathbf{h}_2$ correspond to the TE (perpendicular or s) and TM (parallel or p) polarizations, respectively, since they match definitions with the homogeneous case, where $\mathbf{k}$ is real or $\mathbf{f}$ is parallel to $\mathbf{e}$.</p>
+<p>Solving the boundary conditions gives the generalized Fresnel formulae for reflection and transmission coefficients</p>
+<p>$$r_\mathrm{s} = \frac{k_\mathrm{i} - k_\mathrm{t}}{k_\mathrm{i} + k_\mathrm{t}}, \qquad t_\mathrm{s} = \frac{2k_\mathrm{i}}{k_\mathrm{i} + k_\mathrm{t}},$$</p>
+<p>$$r_\mathrm{p} = \frac{\tilde{n}<em>2^2 k</em>\mathrm{i} - \tilde{n}<em>1^2 k</em>\mathrm{t}}{\tilde{n}<em>2^2 k</em>\mathrm{i} + \tilde{n}<em>1^2 k</em>\mathrm{t}}, \qquad t_\mathrm{p} = \frac{2\tilde{n}_1\tilde{n}<em>2 k</em>\mathrm{i}}{\tilde{n}<em>2^2 k</em>\mathrm{i} + \tilde{n}<em>1^2 k</em>\mathrm{t}}, \tag{14}$$</p>
+<p>where $k \equiv \mathbf{k}\cdot\mathbf{n} = k_0(N\cos\theta + \mathrm{i}K\cos\psi)$.[?2]</p>
+<p>It should be emphasized that in the absorbing medium, $E_\mathrm{s} = \mathbf{E}\cdot\mathbf{h}<em>1$ is not the transverse electric field component and similarly $E</em>\mathrm{p}$ is not the TM component. However, in air or vacuo $E_\mathrm{s}$ and $E_\mathrm{p}$ become the usual quantities on exiting lossy media by transformation according to the formulae in Eq. (14).</p>
+<h4 id="223-path-loss">2.2.3. Path loss</h4>
+<p>A ray attenuates along a path in an absorbing medium. With a complex wave vector, the normal to planes of constant amplitude is at an angle $\alpha$ to the normal to planes of constant phase. So along the ray's path, $\mathbf{r} = l\mathbf{e}$,</p>
+<p>$$\mathbf{E}(l\mathbf{e}) = \mathbf{E}\exp(\mathrm{i}\,\mathbf{k}\cdot\mathbf{r})$$
+$$= \mathbf{E}\exp(-k_0 K l\cos\alpha)\exp(\mathrm{i}k_0 N l), \tag{15}$$</p>
+<p>where $l$ is the path length.[?3]</p>
+<p>Comparing the above with the usual loss factor $\exp(-k_0\kappa l)$, we see that the absorption coefficient in a lossy medium is dependent on the angle of entry into that medium.</p>
+<hr />
+<h2 id="3-low-absorption-case">3. Low absorption case</h2>
+<p>The formulae in the previous section allow us to explore the behaviour of rays at low absorption.</p>
+<p>For simplicity, consider a ray travelling across a planar interface from air or vacuum to a medium of $\tilde{n} = n + \mathrm{i}\kappa$, where $n &gt; 1$ and $x = (\kappa/n) \ll 1$. By using the binomial expansion in $x$, we find that, to second order,</p>
+<p>$$N_2 \approx n\left[1 + \frac{\sin^2\theta_\mathrm{i}}{2(n^2 - \sin^2\theta_\mathrm{i})}x^2\right],$$</p>
+<p>$$K_2 \approx \frac{n\kappa}{\sqrt{n^2 - \sin^2\theta_\mathrm{i}}}\left[1 - \frac{n^2\sin^2\theta_\mathrm{i}}{2(n^2 - \sin^2\theta_\mathrm{i})^2}x^2\right],$$</p>
+<p>$$\sin\theta_\mathrm{t} \approx \frac{\sin\theta_\mathrm{i}}{n}\left[1 - \frac{\sin^2\theta_\mathrm{i}}{2(n^2 - \sin^2\theta_\mathrm{i})}x^2\right]. \tag{16}$$</p>
+<p>These demonstrate that the lossless case ($N_2 = n$, $K_2 = 0$ and $\sin\theta_\mathrm{t} = \sin\theta_\mathrm{i}/n$) is reached in the limit of $\kappa = 0$.</p>
+<p>Also, the real part of the apparent refractive index and the sine of the transmitted angle deviate from the lossless case by a squared dependency on the imaginary part of the refractive index. This second-order correction together with the maximum value of the coefficients ($1/(2(n^2 - 1))$) implies that $x$ has to be of reasonable size, say $&gt; 0.15$ for $n = 1.5$, for the more rigorous method to show differences from the standard method greater than 1%.</p>
+<p>The loss factor is determined to be</p>
+<p>$$K_2\cos\theta_\mathrm{t} \approx \kappa\left[1 - \frac{\sin^2\theta_\mathrm{i}}{2(n^2 - \sin^2\theta_\mathrm{i})}x^2\right]. \tag{17}$$</p>
+<p>Thus path loss has a second-order correction too. However, the reflection and transmission coefficients have first-order corrections. For example,</p>
+<p>$$r_\mathrm{s} \approx \frac{\cos\theta_\mathrm{i} - \sqrt{n^2 - \sin^2\theta_\mathrm{i}}}{\cos\theta_\mathrm{i} + \sqrt{n^2 - \sin^2\theta_\mathrm{i}}}\left[1 + \frac{2\mathrm{i}}{n^2 - 1}\frac{n^2\cos\theta_\mathrm{i}}{\sqrt{n^2 - \sin^2\theta_\mathrm{i}}}x\right]. \tag{18}$$</p>
+<p>Hence the standard Fresnel coefficients are only a good approximation for very low absorptions. However, the reflectivities and transmittivities have second-order corrections because they are defined using the absolute squares of the coefficients:</p>
+<p>$$|r_\mathrm{s}|^2 \approx \left(\frac{\cos\theta_\mathrm{i} - \sqrt{n^2 - \sin^2\theta_\mathrm{i}}}{\cos\theta_\mathrm{i} + \sqrt{n^2 - \sin^2\theta_\mathrm{i}}}\right)^{!2} \times \left[1 + \frac{2\left(2n^4 - (n^2 + 1)\sin^2\theta_\mathrm{i}\right)n^2\cos\theta_\mathrm{i}}{(n^2 - 1)^2(n^2 - \sin^2\theta_\mathrm{i})^{3/2}}x^2\right]. \tag{19}$$</p>
+<p>The maximum value of the coefficient of $x^2$ in the reflectivity is $4n^3/(n^2 - 1)^2$ and is much greater than the corresponding coefficients in the approximations for the $\sin\theta_\mathrm{t}$ and the path loss. So the amount of absorption allowed for a given limit on the deviation from the standard reflectivity is much less than previously calculated. For example, for differences less than 1%, $x &lt; 0.034$ when $n = 1.5$.</p>
+<p>Yet another difference is that the reflectivity of light polarized parallel to the plane of incidence does not vanish at any angle for lossy media. That is, at Brewster's angle, as defined by $\tan(\theta_\mathrm{B}) = n$ [22], $r_\mathrm{p}$ is finite. In fact,</p>
+<p>$$|r_\mathrm{p}(\theta_\mathrm{B})|^2 \approx \frac{(n^2 - 1)^2}{4n^4}x^2, \tag{20}$$</p>
+<p>which shows the zero-order term, the standard reflectivity in lossless media, vanishes but that there is a positive second-order term.</p>
+<p>Therefore, we can conclude that rays propagating through low absorption media can be approximated accurately by the standard approach. The only exception to this is that the polarization state is altered significantly as shown by Eq. (18) in a manner not accounted for using the standard approach. This is because the imaginary part of $r_\mathrm{p}r_\mathrm{s}^*$ is directly proportional $x$ to first order. So any absorption in the medium will lead to linearly polarized states being reflected in an elliptically polarized state.</p>
+<hr />
+<h2 id="4-refraction-by-a-lossy-wedge">4. Refraction by a lossy wedge</h2>
+<p>We now illustrate the differences between the standard and more rigorous methods by considering a wedge of absorbing material of angle $\gamma$ as shown in Fig. 2. Various quantities can be calculated analytically for this simple geometry using the results of the previous section.</p>
+<p>Snell's law (9) with Eqs. (3) and (4) determines all the incident and transmitted angles and hence the output angle. The surrounding medium is assumed to be air with $N_1 = 1$, $K_1 = 0$ and $\mathbf{e}<em>\mathrm{i} = \mathbf{f}</em>\mathrm{i}$. The dependence of the output angle upon $\theta_\mathrm{i}$ and $\tilde{n}$ is shown in Fig. 3, which also demonstrates that total internal reflection (TIR) occurs only in the lossless case [22] when</p>
+<p>$$\sin\theta_\mathrm{TIR} = \sqrt{n^2 - 1}\,\sin\gamma - \cos\gamma.$$</p>
+<p>For the case shown, $\gamma = 30^\circ$ and $n = 1.5$ so there is no transmission when $\theta_\mathrm{i} &lt; \theta_\mathrm{TIR} = -17.88^\circ$.</p>
+<p><em>[Figure 2: an illustration of refraction by a lossy wedge of internal angle $\gamma$; the complex refractive index is assumed to be $\tilde{n} = 1.5 + \mathrm{i}\kappa$. The incident ray enters the vertical face at angle $\theta_\mathrm{i}$, travels a horizontal distance $L$ from the apex, and exits the sloping face at output angle $\theta_\mathrm{o}$.]</em></p>
+<p><em>[Figure 3: plots of output angle $\theta_\mathrm{o}$ vs input angle $\theta_\mathrm{i}$ for $\kappa = 0.0, 0.1, 0.2, 0.5, 1.0, 1.5$ on a wedge of internal angle $\gamma = 30^\circ$.]</em></p>
+<p>Examining the output apparent refractive index in Fig. 4 shows that the transmitted rays are homogeneous only when $\kappa = 0$. This is not surprising since the rays in the lossy wedge retain their inhomogeneity on refraction by virtue of Snell's law (9). The inhomogeneity that occurs for $\kappa = 0$ when $\theta_\mathrm{i} &lt; \theta_\mathrm{TIR}$ is shown by $K &gt; 0$ even though there is no transmission. This is due to the evanescent surface wave on the upper surface of the wedge, i.e. $\theta_\mathrm{o} = 90^\circ$.</p>
+<p><em>[Figure 4: plots of apparent refractive index $(N, K)$ vs input angle $\theta_\mathrm{i}$ for $\kappa = 0.0, 0.1, 0.2, 0.5, 1.0, 1.5$.]</em></p>
+<p>Applying (14), allows us to calculate the transmittances (initially neglecting path loss) for rays that pass through the wedge using $T = 1 - |r|^2$. The plots for s and p polarizations, shown in the left and right graphs in Fig. 5, respectively, exhibit the same TIR for zero absorption. In the conventional TIR zone, the two transmittances rise to maxima with increasing $\kappa$ before falling to zero. These maxima occur below $\kappa = 0.6$. This behaviour occurs because of the interplay between decreasing $\theta_\mathrm{o}$ leading to higher transmittance and the increasing $K$ which lowers transmittance.</p>
+<p><em>[Figure 5: plots of s and p polarized transmittance ($T_\mathrm{s}$, $T_\mathrm{p}$), not including path loss, vs input angle for $\kappa = 0.0, 0.1, 0.2, 0.5, 1.0, 1.5$.]</em></p>
+<p>To study the attenuation due propagation losses, let the ray's entry point be a distance $L$ from the apex of the wedge. If $D$ is the attenuation factor then we define the dimensionless attenuation coefficient $d$ through</p>
+<p>$$D = \exp(-2k_0 L d). \tag{21}$$</p>
+<p>In Fig. 6, the dotted curves are the coefficients for standard treatment and the solid curves represent the more rigorous approach. The dotted curves always lie above the corresponding solid ones. This implies that the losses are overestimated by the standard approach. This is particularly significant in the TIR zone $\theta_\mathrm{i} &lt; -17.88^\circ$, when the ray has a longer path through lossy medium.</p>
+<p><em>[Figure 6: plots of the dimensionless attenuation coefficient $d$ vs input angle for all input angles and $\kappa = 0.1, 0.2, 0.5, 1.0, 1.5$; dotted lines = standard method, solid lines = more rigorous method.]</em></p>
+<p>By specifying the distance from the ray's entry point to the wedge's apex as $L = 2\lambda/\pi$, the total transmittance can be calculated. Both polarization states show measurable differences in the plots of Fig. 7 between the two ray tracing approaches. The standard method never has any transmission in the TIR zone and always has higher p transmittance when $\theta_\mathrm{i} &gt; \theta_\mathrm{TIR}$. The more rigorous method shows that the p polarized transmittance behaves differently to the s polarized transmittance in the TIR zone — it possesses a point of inflection.</p>
+<p><em>[Figure 7: plots of the total s and p transmittance coefficient vs input angle for all input angles and $\kappa$ values, for an entry point of $L = 2\lambda/\pi$; dotted lines = standard method, solid lines = more rigorous method.]</em></p>
+<hr />
+<h2 id="5-monte-carlo-simulation">5. Monte Carlo simulation</h2>
+<p>A simulation of reflections from a slab that has an upper Gaussian rough surface and a lower plane surface over a half-space of air was modified to incorporate the more rigorous approach. The Monte Carlo simulation is based on micro-facets [5–7] and allows rays to penetrate the surface. The lower plane is situated a distance $H$ below the mean upper surface and any rays that impinge on it are reflected with proper weighting and polarization state. Rays of different polarization are launched at a given incident angle $\theta_\mathrm{i}$ and the polarimetric bidirectional reflectance distribution function (BRDF) is calculated. For each of the four entry polarization states, 160 million rays were launched and over 2440 different surface realizations were generated for an ensemble average of the results. The rays that return from the slab are binned in divisions of $2^\circ$ and $10^\circ$ in polar and azimuthal angles, respectively.</p>
+<p>A refractive index of $\tilde{n} = 2.694 + \mathrm{i}0.509$ was chosen together with an incident angle of $40^\circ$. This value of the refractive index was chosen to match that of glass at $\lambda = 10\,\mu\mathrm{m}$ [11, p. 762]. The surface properties were an RMS slope angle of $18.4^\circ$ and RMS height $\lambda/2$ thus giving a correlation length of $3\lambda$. The lower surface was offset by $H = 2\lambda$.</p>
+<p>Fig. 8 shows the unpolarized responses as a function of the output polar angle in the plane of incidence. The more rigorous approach gives a response greater by about 6.6% than the standard method. This is because the reflectivity is higher for an absorbing medium. For a smaller value of absorption, $\kappa = 0.2$, Fig. 9 demonstrates that the more rigorous approach yields results that are around 1.1% greater than standard method.</p>
+<p>Fig. 10 shows plots that summarize the angular response for all Mueller matrix elements. Overall, the standard method gives Mueller matrix elements that are smaller in magnitude than the more rigorous approach. The main qualitative differences shown by the more rigorous approach is illustrated in Fig. 11. The $M_{24}$, $M_{34}$, $M_{42}$ and $M_{43}$ elements were found to be zero or close to zero in the standard method. The top two plots in Fig. 11 demonstrates that right circularly polarized light reflected by the surface possesses non-zero portion of light linearly polarized at $0^\circ$ and $135^\circ$. The bottom two plots shows that any linearly polarized light has, on reflection, an elliptical polarization state. The ratio $M_{43}/M_{11}$ was found to vary up to nearly 0.2 for $\tilde{n} = 2.694 + \mathrm{i}0.509$; for $\kappa = 0.2$, it had a maximum of almost 0.08.</p>
+<p><em>[Figure 8: plot of the Mueller matrix element $M_{11}$ in the plane of incidence vs output polar angle for the standard and more rigorous methods; light incident at $\theta_\mathrm{i} = 40^\circ$ on a rough surface of RMS slope angle $18.435^\circ$, RMS height $\lambda/2$ and refractive index $\tilde{n} = 2.694 + \mathrm{i}0.509$.]</em></p>
+<p><em>[Figure 9: similar plot of $M_{11}$ as Fig. 8 but with refractive index $\tilde{n} = 2.694 + \mathrm{i}0.2$.]</em></p>
+<p><em>[Figure 10: plots of all Mueller matrix elements for the standard approach for a selection of azimuthal angles $\varphi = 0, 30, 60, 90$.]</em></p>
+<p><em>[Figure 11: plots of some Mueller matrix elements ($M_{24}$, $M_{34}$, $M_{42}$, $M_{43}$) for the more rigorous approach for a selection of azimuthal angles $\varphi = 0, 30, 60, 90$.]</em></p>
+<hr />
+<h2 id="6-summary-and-conclusion">6. Summary and conclusion</h2>
+<p>A review of the propagation of plane waves between two lossy media was undertaken. The generalized forms of Snell's law and Fresnel formulae were given. A more rigorous method of ray tracing was detailed and then applied to two very different situations.</p>
+<p>The low absorption case was also examined and, generally, the more rigorous method shows a deviation from the standard approach by a second order term in $\kappa/n$. This deviation was more pronounced for the reflectivities and transmittivities than the angle of refraction or the path loss coefficient. However, the polarization changes a ray suffers (as encoded in $M_{34}$ and $M_{43}$) from traversing across an interface between lossless and lossy media are directly proportional to $\kappa/n$ in the low absorption limit.</p>
+<p>A lossy wedge was used as an example to study the effects of the more rigorous approach and to point out features of including absorption in a correct manner. Total internal reflection was found to occur only for lossless media. The path loss was clearly shown to be greater for the standard method.</p>
+<p>A model of a lossy slab with a rough upper surface and a plane lower surface was examined with a polarized Monte Carlo ray tracing computer program. The standard approach and the more rigorous method were implemented separately. The results showed that the new method has greater unpolarized reflectance. In the case of glass with an entry angle of $40^\circ$, the more rigorous response was found to have an increase of about 6% when compared with the standard approach. Also the more rigorous method has non-zero $M_{24}$, $M_{34}$, $M_{42}$ and $M_{43}$ elements of the Mueller matrix because the single reflections has non-zero $M_{42}$ and $M_{43}$ elements. These elements are zero in the standard approach as the Fresnel coefficients are purely real.</p>
+<p>We conclude with recommendations for ray tracing involving absorbing media. If polarization information is needed, it is essential to use the more rigorous method for, say, $\kappa/n &gt; 0.01$. For unpolarized ray tracing, the standard approach works well when $\kappa/n &lt; 0.07$. These guidelines are rough estimates for obtaining results within around 1% of the more rigorous method.</p>
+<p>This paper has concentrated on reflection and transmission within lossy media but further work that may be interesting is the case of multiple scattering in a lossy turbid media. The Mie solution for light scattering from spheres has been extended to spheres in absorbing media. This solution could be used with the more rigorous ray tracing method detailed herein to enable new results to be found.</p>
+<h2 id="acknowledgements">Acknowledgements</h2>
+<p>This work is supported by the UK Engineering and Physical Science Research Council.</p>
+<hr />
+<h2 id="uncertain-readings">Uncertain readings</h2>
+<ul>
+<li><strong>[?1]</strong> In Eq. (1)-context the complex refractive index is written $\tilde{n} = n + \mathrm{i}k$ in the scan. Here the imaginary index is denoted $k$, but everywhere else in the paper the imaginary part of the refractive index is $\kappa$ (kappa). Almost certainly $\tilde{n} = n + \mathrm{i}\kappa$; the lowercase $k$ appears to be an OCR/typography clash with the wave-number symbol $k$.</li>
+<li><strong>[?2]</strong> Eq. (14): the s-transmission coefficient is transcribed as $t_\mathrm{s} = 2k_\mathrm{i}/(k_\mathrm{i}+k_\mathrm{t})$ by analogy with the standard Fresnel form and the definition $k \equiv \mathbf{k}\cdot\mathbf{n}$. The scan glyph could be read as an upper-case $K_\mathrm{i}$ in the numerator; the surrounding symbols ($r_\mathrm{s}$, $k_\mathrm{i}$, $k_\mathrm{t}$) all use lower-case $k$, so $2k_\mathrm{i}$ is the consistent reading.</li>
+<li><strong>[?3]</strong> Eq. (15): the first line is transcribed as $\mathbf{E}(l\mathbf{e}) = \mathbf{E}\exp(\mathrm{i}\,\mathbf{k}\cdot\mathbf{r})$ with $\mathbf{r} = l\mathbf{e}$. The scan appears to abbreviate the exponent argument (possibly printed as $\mathbf{k}\cdot\mathbf{e}$ or $\mathbf{k}\cdot\mathbf{r}$); the second line $\exp(-k_0 K l\cos\alpha)\exp(\mathrm{i}k_0 N l)$ is unambiguous and follows from $\mathbf{k}\cdot\mathbf{r} = l\,k_0(N + \mathrm{i}K\cos\alpha)$ using $\mathbf{e}\cdot\mathbf{f} = \cos\alpha$.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.sections", "navigation.instant", "navigation.tabs", "navigation.tabs.sticky", "navigation.footer", "navigation.indexes", "content.tabs.link", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

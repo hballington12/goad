@@ -1,0 +1,1562 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="GOAD is a Rust/Python library for simulating geometric optics with aperture diffraction.">
+      
+      
+        <meta name="author" content="Harry Ballington">
+      
+      
+        <link rel="canonical" href="https://hballington12.github.io/goad/theory/dupertuis_snell_fresnel/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../img/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Generalization of complex Snell–Descartes and Fresnel laws - GOAD</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#generalization-of-complex-snelldescartes-and-fresnel-laws" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="GOAD" class="md-header__button md-logo" aria-label="GOAD" data-md-component="logo">
+      
+  <img src="../../img/favicon.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            GOAD
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Generalization of complex Snell–Descartes and Fresnel laws
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/hballington12/goad" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Github
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Welcome to GOAD
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../settings/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Settings
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../results/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Results
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../checks/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Checks
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../convergence/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Convergence
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  API Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/backscattering/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="GOAD" class="md-nav__button md-logo" aria-label="GOAD" data-md-component="logo">
+      
+  <img src="../../img/favicon.png" alt="logo">
+
+    </a>
+    GOAD
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/hballington12/goad" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Github
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Welcome to GOAD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../convergence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Convergence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Examples
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/backscattering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backscattering Case Study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/fixed-orientation-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed-Orientation Scattering Patterns
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Abstract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harmonic-inhomogeneous-plane-waves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Harmonic Inhomogeneous Plane Waves
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#polarization-properties-of-hipw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Polarization Properties of HIPW
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reflection-and-refraction-of-a-hipw-at-an-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reflection and Refraction of a HIPW at an Interface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kinematics-generalized-snelldescartes-laws" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kinematics: Generalized Snell–Descartes Laws
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dynamics-generalized-polarizations-and-generalized-fresnel-laws" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dynamics: Generalized Polarizations and Generalized Fresnel Laws
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proposal-for-an-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Proposal for an Experiment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conclusions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conclusions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#appendix-a-complex-vectorial-algebra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Appendix A. Complex Vectorial Algebra
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acknowledgments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Acknowledgments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#collected-uncertain-glyph-readings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collected uncertain glyph readings [?]
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="generalization-of-complex-snelldescartes-and-fresnel-laws">Generalization of complex Snell–Descartes and Fresnel laws</h1>
+<blockquote>
+<p><strong>Transcription note (for GOAD theory work).</strong> This is a faithful markdown
+transcription of the scientific paper listed below, prepared to support the
+branch-selection / Fresnel-coefficient discussion in the GOAD far-field and
+refraction work. Equation numbers are the paper's own, so later work can cite
+"Dupertuis eq. (N)". The full reference list is omitted; figure captions are
+given briefly. Uncertain glyph readings are marked <code>[?]</code> inline and collected
+at the end.</p>
+<ul>
+<li>Source file: <code>GeneralizationComplexSnellFresnel.pdf</code></li>
+<li>Citation: M. A. Dupertuis, M. Proctor, and B. Acklin, "Generalization of
+  complex Snell–Descartes and Fresnel laws," <em>J. Opt. Soc. Am. A</em> <strong>11</strong>(3),
+  1159–1166 (March 1994).</li>
+<li>Transcribed: 2026-08-17</li>
+</ul>
+</blockquote>
+<hr />
+<p><strong>Authors</strong></p>
+<p>M. A. Dupertuis and M. Proctor
+Institut de Micro- et Optoélectronique, Département de Physique, Ecole
+Polytechnique Fédérale de Lausanne, PHB-Ecublens, CH-1015 Lausanne, Switzerland</p>
+<p>B. Acklin
+Institut de Microtechnique de l'Université, Rue A. L. Bréguet 2, CH-2000
+Neuchâtel, Switzerland</p>
+<p>Received March 19, 1993; revision received August 13, 1993; accepted August 27, 1993</p>
+<h2 id="abstract">Abstract</h2>
+<p>Generalized Snell–Descartes and Fresnel laws are derived for harmonic
+inhomogeneous plane waves that are incident upon a static interface between two
+continuous absorbing dielectric media that are macroscopically characterized by
+their electric and magnetic permittivities and their conductivities. A
+coordinate-free formalism based on complex vector algebra is used to carry out
+all discussions. Surprisingly, the usual complex Snell–Descartes laws for
+reflection and refraction and Fresnel laws for polarization are recovered only in
+the special case in which the vector characterizing the direction of
+inhomogeneity is in the plane of incidence. In the more general case a new
+deflection angle between planes of incidence and refraction has to be introduced.
+An experiment is proposed to test this prediction. A generalized form of the TE
+and TM modes (with respect to the interface), which are elliptically polarized
+and which are called parallel electric and parallel magnetic modes, also emerges.</p>
+<h2 id="introduction">Introduction</h2>
+<p>The study of light propagation has been central to the emergence of ancient and
+modern physical sciences and has closely depended on and stimulated the
+development of mathematics. The authors recall the invention of the optical
+lunette and the optical microscope early in the seventeenth century, Descartes's
+discovery of the basic laws of geometric optics in 1637, and Huygens and
+Newton's theory of colors in 1704. Most solid foundations of modern classical
+optics were set up by Fresnel and Maxwell (1820 and 1864, respectively). By the
+end of the nineteenth century the study of light propagation in moving dielectric
+media culminated in Einstein's special relativity (1905). In the twentieth
+century many authors continued to study the classical nonrelativistic laws of
+refraction, reflection, energy balance, and reciprocity for plane waves incident
+upon an interface; a partial but already extensive list of papers is provided
+(Refs. 2–23).</p>
+<p>This paper is concerned with a generalization of the basic laws of refraction and
+reflection at a static interface, that is, generalized Snell–Descartes and Fresnel
+laws, which, surprisingly, the authors "have not been able to find in the
+literature." The study deals with the reflection and refraction of an arbitrarily
+polarized harmonic inhomogeneous plane wave (HIPW) at an interface between two
+homogeneous isotropic absorbing (or amplifying) dielectric media.</p>
+<p>Several review articles on electromagnetic propagation of plane waves through an
+interface are cited (König in the <em>Handbuch der Physik</em> Vol. XX, 1928; papers by
+Šantavý and Knittl on reversibility in thin-film optics; a review by von
+Fragstein summarizing a recurrent controversy about the Poynting vector; work by
+Pincherle and Mahan, a quantum treatment of evanescent waves, a derivation based
+on molecular optics, modern analytical investigations of reciprocity and angular
+momentum balance, and supercurrent investigations that include diffraction
+effects due to finite apertures). Finally, in a very recent paper Chen and Nelson
+derived Snell–Descartes and Fresnel laws without resorting to boundary
+conditions, using a "wave-vector space method," an asymptotic method similar to
+those used in quantum scattering. One of the strongest motivations for many
+recent studies has been the optics of thin films, which plays an increasingly
+important role in modern optoelectronic technology.</p>
+<p>HIPW's are stationary solutions of Maxwell's equations for an unbounded medium and
+take the following form:</p>
+<p>$$\mathbf{E} = \tfrac{1}{2}{\mathbf{E}_0\exp[-i(\mathbf{k}\cdot\mathbf{r}-\omega t)] + \text{c.c.}}, \tag{1}$$</p>
+<p>where $\omega$ is real and $\mathbf{k}$ is the complex wave vector. The wave
+amplitudes may be exponentially decreasing or increasing in a direction
+perpendicular to the direction of propagation (in a nonabsorbing medium). As a
+consequence of the general formulation, a generalized form of the
+Snell–Descartes and Fresnel laws is found (Ref. 24), which are derived and given
+below. HIPW's are very natural and useful in a number of problems, such as the
+description of evanescent and surface waves and the well-known exact Sommerfeld
+solution to the diffraction of a plane wave by a conducting half-plane. HIPW's are
+also often used in two-dimensional boundary-value problems. Their usefulness stems
+from the fact that the path of integration of a usual Fourier transform of an
+arbitrary bounded distribution can be modified in the complex plane by use of the
+Cauchy theorem. The bounded distribution can then be viewed as a linear
+superposition of HIPW's.</p>
+<p>The observability of new effects issuing from the laws derived in this paper is
+dependent on the possibility of generating experimentally bounded HIPW's that, in
+a region of space, would be close to idealization, like ordinary homogeneous
+plane waves. This point is discussed in the Conclusions. <strong>Generalized energy
+balance and reciprocity relations for HIPW will be investigated in a subsequent
+paper.²⁹ In that paper arbitrary stacks of absorbing (or amplifying) dielectric
+layers will be considered because of their importance for the optics of thin
+films.</strong> Because some of the general properties of HIPW's do not seem to be well
+known, they are presented below in detail.</p>
+<h2 id="harmonic-inhomogeneous-plane-waves">Harmonic Inhomogeneous Plane Waves</h2>
+<p>Maxwell's equations for the complex components of a HIPW in a homogeneous
+isotropic medium, characterized by its electric and magnetic permittivities
+$\epsilon$ and $\mu$, respectively, and its conductivity $\sigma$, can be written
+as</p>
+<p>$$\mathbf{k}\cdot\mathbf{E}_0 = \mathbf{k}\cdot\mathbf{H}_0 = 0, \tag{2}$$</p>
+<p>$$\mathbf{k}\wedge\mathbf{E}_0 = \omega\mu_0\mu\,\mathbf{H}_0, \tag{3}$$</p>
+<p>$$\mathbf{k}\wedge\mathbf{H}_0 = -\omega\epsilon_0\bar\epsilon\,\mathbf{E}_0, \tag{4}$$</p>
+<p>where $\bar\epsilon = \epsilon - i\sigma/(\omega\epsilon_0)$ is the complex
+dielectric constant. Here the complex vector scalar product is to be interpreted
+as it would be for a real vector. All the usual real and complex vector
+identities that are extensively used throughout this formulation are presented in
+Appendix A. Note the differences with respect to the frequent scalar product
+$\mathbf{a}\circ\mathbf{b} = \mathbf{a}^*\cdot\mathbf{b}$.</p>
+<p>Equations (2)–(4) include the complex transversality (2) and imply the complex
+perpendicularity $\mathbf{E}_0\cdot\mathbf{H}_0 = 0$. They do not, however, imply
+that HIPW's are purely transverse waves or that $\mathbf{E}(\mathbf{r},t)$ is
+always perpendicular to $\mathbf{H}(\mathbf{r},t)$. Substituting Eq. (3) into
+Eq. (4) and using Eqs. (A4) and (2), one can find the dispersion relation</p>
+<p>$$\mathbf{k}^2 - \omega^2\mu_0\epsilon_0\,\mu\bar\epsilon = 0. \tag{5}$$</p>
+<p>Relation (5) suggests a relation to disentangle the complex wave vector
+$\mathbf{k}$:</p>
+<p>$$\mathbf{k} = \tilde n\,k_0\,\mathbf{n}, \tag{6}$$</p>
+<p>where $\tilde n = \sqrt{\mu\bar\epsilon}$ is the complex refractive index,
+$k_0 = \omega/c$, and $\mathbf{n}$ is a complex unit vector satisfying
+$\mathbf{n}\cdot\mathbf{n} = 1$. The vector $\mathbf{n}$ can be defined with the
+inhomogeneity parameter $\beta$ and two real, perpendicular unit vectors:</p>
+<p>$$\mathbf{n} = \hat n_\parallel\cosh\beta + i\,\hat n_\perp\sinh\beta. \tag{7}$$</p>
+<p>The parameter $\beta$ is restricted to positive values to avoid redundancy (by
+reversing the sign of both $\beta$ and $\hat n_\perp$). It is a parameter whose
+nature is geometric and whose values may be imposed by boundary conditions at
+infinity or at an interface (e.g., in the case of evanescent or surface waves).
+Planes of constant phase are simply defined by $\mathrm{Re}(\mathbf{k})\cdot
+\mathbf{r} = 0$, and planes of constant amplitude are defined by
+$\mathrm{Im}(\mathbf{k})\cdot\mathbf{r} = 0$. It is well known that planes of
+constant amplitude and constant phase coincide only when the wave is homogeneous
+($\beta = 0$). It is easy to see that this case is equivalent to</p>
+<p>$$\mathbf{k}\wedge\mathbf{k}^* = |\tilde n|^2 k_0^2(2i\sinh\beta\cosh\beta)(\hat n_\perp\wedge\hat n_\parallel) = 0, \tag{8}$$</p>
+<p>which, with the help of Eq. (A3), implies that</p>
+<p>$$\mathbf{k}^<em>\cdot\mathbf{E}_0 = -\frac{1}{\omega\epsilon_0\bar\epsilon}\mathbf{k}^</em>\cdot(\mathbf{k}\wedge\mathbf{H}_0) = -\frac{1}{\omega\epsilon_0\bar\epsilon}(\mathbf{k}^*\wedge\mathbf{k})\cdot\mathbf{H}_0 = 0. \tag{9}$$</p>
+<p>However, the inverse is not true, because using Eqs. (A6) and (2) one can show
+that</p>
+<p>$$(\mathbf{k}\wedge\mathbf{k}^<em>)\cdot(\mathbf{E}_0\wedge\mathbf{E}_0^</em>) = -|\mathbf{k}\cdot\mathbf{E}_0^*|^2. \tag{10}$$</p>
+<p>Similar considerations can be phrased in terms of the magnetic field
+$\mathbf{H}_0$ because of the symmetry of Maxwell's equations (2)–(4), but unless
+they are necessary for clarity such symmetric considerations are omitted. The
+magnetic-field component can always be obtained from $\mathbf{E}_0$ by the use of
+Eq. (3).</p>
+<h2 id="polarization-properties-of-hipw">Polarization Properties of HIPW</h2>
+<p>HIPW's have the following unusual polarization properties:</p>
+<p><strong>1.</strong> HIPW's are not purely transverse waves: a longitudinal component
+$E_{0\parallel}\hat n_\parallel$ is implied by the complex transversality
+condition (2). If the electric field is kept along a right-handed coordinate
+system ${\hat e_1, \hat e_2, \hat n_\parallel}$,</p>
+<p>$$\mathbf{E}<em>0 = E</em>{01}\hat e_1 + E_{02}\hat e_2 + E_{0\parallel}\hat n_\parallel, \tag{11}$$</p>
+<p>the longitudinal component is equal to</p>
+<p>$$E_{0\parallel} = (-i\tanh\beta)(E_{01}\cos\psi + E_{02}\sin\psi), \tag{12}$$</p>
+<p>where the direction of the inhomogeneity of the wave is specified by the angle
+$\psi$ such that $\hat n_\perp = \hat e_1\cos\psi + \hat e_2\sin\psi$. However the
+field vector still oscillates in a plane and along an ellipse. Rewriting Eq. (1)
+as</p>
+<p>$$\mathbf{E} = {\mathrm{Re}(\mathbf{E}_0)\cos[\mathrm{Re}(\mathbf{k})\cdot\mathbf{r}-\omega t] + \mathrm{Im}(\mathbf{E}_0)\sin[\mathrm{Re}(\mathbf{k})\cdot\mathbf{r}-\omega t]}\exp[-\mathrm{Im}(\mathbf{k})\cdot\mathbf{r}], \tag{13}$$</p>
+<p>one sees that the normal to the oscillation plane of the electric-field vector is
+given by</p>
+<p>$$\hat n_E \sim \mathrm{Re}(\mathbf{E}_0)\wedge\mathrm{Im}(\mathbf{E}_0) = -\frac{1}{4i}\mathbf{E}_0\wedge\mathbf{E}_0^*. \tag{14}$$</p>
+<p>Of course the normal remains undefined for $E$-linearly polarized waves precisely
+characterized by</p>
+<p>$$\mathbf{E}_0\wedge\mathbf{E}_0^* = 0. \tag{15}$$</p>
+<p>This relation stems from the fact that in an $E$-linearly polarized wave the
+electric-field derivative is always parallel to the electric-field vector itself
+[$\mathbf{E}\wedge\partial\mathbf{E}/\partial t = 0$ is equivalent to Eq. (15)].</p>
+<p><strong>2.</strong> Interestingly, HIPW's cannot exhibit simultaneous linear polarization for
+$\mathbf{E}_0$ and $\mathbf{H}_0$. To demonstrate this property, examine the
+vectorial product $\mathbf{k}\wedge\mathbf{k}^*$ and substitute the following
+relationship [obtained from Eqs. (A4) and (2)]:</p>
+<p>$$\mathbf{E}_0^2\,\mathbf{k} = -\mathbf{E}_0\wedge(\mathbf{E}_0\wedge\mathbf{k}). \tag{16}$$</p>
+<p>With the help of Eqs. (3) and (A7) one finds that</p>
+<p>$$(\mathbf{E}_0^2\mathbf{E}_0^{<em>2})(\mathbf{k}\wedge\mathbf{k}^</em>) = (\omega\mu_0\mu)^2(\mathbf{E}_0\wedge\mathbf{H}_0)\wedge(\mathbf{E}_0^<em>\wedge\mathbf{H}_0^</em>) = (\omega\mu_0\mu)^2{[(\mathbf{H}_0\wedge\mathbf{H}_0^<em>)\cdot\mathbf{E}_0]\mathbf{E}_0^</em> + [(\mathbf{E}_0\wedge\mathbf{E}_0^<em>)\cdot\mathbf{H}_0]\mathbf{H}_0^</em>}. \tag{17}$$</p>
+<p>Thus, if $E$ and $H$ are simultaneously linearly polarized, the right-hand side
+vanishes and the wave is necessarily homogeneous [cf. Eq. (8)].</p>
+<p><strong>3.</strong> On the other hand a circularly polarized HIPW is always simultaneously
+circular for $E$ and $H$. A circular polarization is characterized by a constant
+$|\mathbf{E}|$, which implies (using Eq. (1)) that</p>
+<p>$$\mathbf{E}_0^2 = 0. \tag{18}$$</p>
+<p>Using Eqs. (4) and (2) it is easy to see that this is also equivalent to</p>
+<p>$$\mathbf{H}_0^2 = 0 \iff \mathbf{E}_0\wedge\mathbf{H}_0 = 0, \tag{19}$$</p>
+<p>where the last equivalence follows directly from Eq. (16). To prove the statement
+concerning circular polarization, it suffices to notice that
+$\mathbf{H}_0^2 = 0 \iff |\mathbf{H}| = \text{constant}$.</p>
+<p><strong>4.</strong> Because of the longitudinal component, the plane of oscillation of
+$\mathbf{E}$ and $\mathbf{H}$ is not perpendicular to the direction of propagation
+$\hat n_\parallel$ for a HIPW. Moreover the magnetic field $\mathbf{H}$ is not in
+general perpendicular to the electric field unless one polarization is linear:</p>
+<p>$$\mathbf{E}\cdot\mathbf{H} = \tfrac{1}{2}\,\mathrm{Re}(\mathbf{E}_0\cdot\mathbf{H}_0^<em>) \sim (\tilde n\,\mathbf{n} - \tilde n^</em>\mathbf{n}^<em>)\cdot(\mathbf{E}_0\wedge\mathbf{E}_0^</em>). \tag{20}$$</p>
+<p>Equation (20) also shows that the fields are always perpendicular in the usual
+degenerate case, in which the wave is homogeneous and the medium is nonabsorbing.</p>
+<p><strong>5.</strong> Finally, the polarization of a HIPW is characterized with Jones's
+parameterization:</p>
+<p>$$E_{01} = A\exp(i\delta)(\cos\varphi\cos\varepsilon - i\sin\varphi\sin\varepsilon), \tag{21}$$</p>
+<p>$$E_{02} = A\exp(i\delta)(\sin\varphi\cos\varepsilon + i\cos\varphi\sin\varepsilon). \tag{22}$$</p>
+<p>Here $\varphi$ is the azimuth and $\varepsilon$ the ellipticity angle of the field
+with respect to the direct reference frame $\hat e_1, \hat e_2, \hat n_\parallel$.
+$A$ and $\delta$ are the amplitude and the absolute phase of the field,
+respectively.</p>
+<p><strong>The complex Poynting vector for HIPW's, the Poynting theorem, and the mixed
+Poynting vector will be discussed in a subsequent paper.²⁹</strong></p>
+<h2 id="reflection-and-refraction-of-a-hipw-at-an-interface">Reflection and Refraction of a HIPW at an Interface</h2>
+<p>To study the transmission of an arbitrary HIPW that is incident upon an interface
+between two homogeneous isotropic media, the parameterization is carefully
+completed. The interface is supposed to include the origin, its direction being
+specified by the real unit vector $\hat s$ normal to the surface. The following
+notations are adopted for each wave: the incident wave is denoted by the subscript
+$i$, the reflected wave by the subscript $r$, and the transmitted wave by the
+subscript $t$. A polar parameterization is used for the complex refractive indices
+of the two media, $\tilde n_j = |\tilde n_j|\exp(i\eta_j)$, where $j = i, r, t$. To
+characterize the respective orientations of the waves and the interface the angles
+of incidence, reflection, and refraction are introduced by</p>
+<p>$$\cos\theta_j = \hat s\cdot\hat n_{\parallel j}, \qquad \sin\theta_j = \hat e_{1j}\cdot(\hat s\wedge\hat n_{\parallel j}), \qquad j = i, r, t. \tag{23}$$</p>
+<p>This definition finally fixes the direction of the real unit vector $\hat e_1$ [as
+well as the respective right-handed coordinate system of the incident wave
+${\hat e_{1i}, \hat e_{2i}, \hat n_{\parallel i}}$; see Eq. (11)]. $\hat e_{1i}$
+is the direction perpendicular to the plane of incidence, and it is chosen
+$\hat e_{1i} = \hat e_{1r}$. This choice is important for the description of
+inhomogeneous waves and the polarization. To fix the respective orientation of
+$\hat e_{1t}$ [and the respective right-handed coordinate system of the refracted
+wave ${\hat e_{1t}, \hat e_{2t}, \hat n_{\parallel t}}$; see Eq. (11)], a
+preliminary study has shown that a new angle $\Delta$ must be introduced, defined
+by</p>
+<p>$$\cos\Delta = \hat e_{1i}\cdot\hat e_{1t}, \qquad \sin\Delta = \hat s\cdot(\hat e_{1i}\wedge\hat e_{1t}). \tag{24}$$</p>
+<p>The appearance of this angle is new in the context of this problem, and it is
+called the <strong>deflection angle</strong> because it is the angle between the planes of
+incidence and refraction. In Fig. 1 a pictorial representation of the angles
+involved is given.</p>
+<p>[Figure 1: Coordinate systems, vectors, and angles introduced in the text to
+describe the incident, reflected, and transmitted HIPW's at the interface. A
+figurative exponential tail is drawn along $\hat n_{\parallel}$ to represent the
+HIPW. $\hat n_{\perp j}$ is always perpendicular to $\hat n_{\parallel j}$ and
+makes an angle $\psi_j$ with $\hat e_{1j}$ ($j = i, r, t$).]</p>
+<h2 id="kinematics-generalized-snelldescartes-laws">Kinematics: Generalized Snell–Descartes Laws</h2>
+<p>The phase-matching condition for the waves at the interface requires</p>
+<p>$$\mathbf{k}<em>i\cdot\mathbf{r}</em>\parallel = \mathbf{k}<em>r\cdot\mathbf{r}</em>\parallel = \mathbf{k}<em>t\cdot\mathbf{r}</em>\parallel, \tag{25}$$</p>
+<p>where $\mathbf{r}<em>\parallel$ is such that $\mathbf{r}</em>\parallel = -\hat s\wedge(\hat s\wedge\mathbf{r}_\parallel)$. Substituting in Eq. (25) the complex decomposition of $\mathbf{k}$ in perpendicular and parallel components $\mathbf{k} = (\hat s\cdot\mathbf{k})\hat s - \hat s\wedge(\hat s\wedge\mathbf{k})$ and using Eq. (A3), one obtains</p>
+<p>$$(\hat s\wedge\mathbf{k}<em>i)\cdot(\hat s\wedge\mathbf{r}</em>\parallel) = (\hat s\wedge\mathbf{k}<em>r)\cdot(\hat s\wedge\mathbf{r}</em>\parallel) = (\hat s\wedge\mathbf{k}<em>t)\cdot(\hat s\wedge\mathbf{r}</em>\parallel). \tag{26}$$</p>
+<p>Because Eq. (26) is valid for any $\mathbf{r}_\parallel$ one sees that the complex
+in-plane components of $\mathbf{k}$ must be conserved:</p>
+<p>$$\hat s\wedge\mathbf{k}_i = \hat s\wedge\mathbf{k}_r = \hat s\wedge\mathbf{k}_t. \tag{27}$$</p>
+<p>Together with the dispersion relation (5), Eq. (27) also implies for the normal
+component of the reflected wave vector,</p>
+<p>$$\hat s\cdot\mathbf{k}_r = -\hat s\cdot\mathbf{k}_i, \tag{28}$$</p>
+<p>as expected.</p>
+<p>The apparent simplicity of Eq. (27) hides a generalization of the complex
+Snell–Descartes laws. To show this generalization one projects these equations on
+the in-plane basis ${\hat e_{1i}, \hat s\wedge\hat e_{1i}}$ and extensively uses
+the vector identities of Appendix A and the parameterization of the HIPW's
+detailed above. After lengthy calculations one finds for reflection</p>
+<p>$$\cosh\beta_r\sin\theta_r = \cosh\beta_i\sin\theta_i, \tag{29}$$</p>
+<p>$$\sinh\beta_r\sin\psi_r\cos\theta_r = \sinh\beta_i\sin\psi_i\cos\theta_i, \tag{30}$$</p>
+<p>$$\sinh\beta_r\cos\psi_r = \sinh\beta_i\cos\psi_i. \tag{31}$$</p>
+<p>For refraction one finds</p>
+<p>$$|\tilde n_t|\cosh\beta_t\sin\theta_t\cos\Delta = |\tilde n_i|[\cos(\eta_i-\eta_t)\cosh\beta_i\sin\theta_i + \sin(\eta_i-\eta_t)\sinh\beta_i\sin\psi_i\cos\theta_i], \tag{32}$$</p>
+<p>$$|\tilde n_t|\cosh\beta_t\sin\theta_t\sin\Delta = -|\tilde n_i|\sin(\eta_i-\eta_t)\sinh\beta_i\sin\psi_i\cos\theta_i, \tag{33}$$</p>
+<p>$$|\tilde n_t|(\sinh\beta_t)[\cos\psi_t\sin\theta_t\sin\Delta + \sin\psi_t\cos\theta_t\cos\Delta] = |\tilde n_i|[-\sin(\eta_i-\eta_t)\cosh\beta_i\sin\theta_i + \cos(\eta_i-\eta_t)\sinh\beta_i\sin\psi_i\cos\theta_i], \tag{34}$$</p>
+<p>$$|\tilde n_t|(\sinh\beta_t)(\cos\psi_t\cos\Delta - \sin\psi_t\cos\theta_t\sin\Delta) = |\tilde n_i|\cos(\eta_i-\eta_t)\sinh\beta_i\cos\psi_i. \tag{35}$$</p>
+<p>The generalized Snell–Descartes laws shown in Eqs. (29)–(31) for reflection and
+in Eqs. (32)–(35) for refraction differ considerably from the well-known complex
+Snell–Descartes laws:</p>
+<p>$$\sin\tilde\theta_r = \sin\tilde\theta_i, \tag{36}$$</p>
+<p>$$\tilde n_t\sin\tilde\theta_t = \tilde n_i\sin\tilde\theta_i, \tag{37}$$</p>
+<p>$$\tilde\theta_j = \theta_j - i\beta_j, \qquad j = i, r, t. \tag{38}$$</p>
+<p>These complex laws are recovered only in the special case in which</p>
+<p>$$\psi_i = \frac{\pi}{2} \implies \psi_t = -\psi_r = \frac{\pi}{2}. \tag{39}$$</p>
+<p>In vectorial form this condition may also be expressed as</p>
+<p>$$\hat s\cdot(\mathbf{n}\wedge\mathbf{n}^*) = 0 \quad\text{or}\quad \hat s\cdot(\hat n_\parallel\wedge\hat n_\perp) = 0. \tag{40}$$</p>
+<p>The simplified form of the Snell–Descartes laws in this case is due to the high
+symmetry resulting from the invariance under lateral spatial translations. Another
+special case would be given by $\hat s\cdot\hat n_\perp = 0$, but apparently it
+does not lead to great simplifications.</p>
+<p>A number of other consequences and special cases of the general laws (29)–(31)
+and (32)–(35) are worth discussing:</p>
+<p><strong>(a)</strong> For the first time the deflection angle $\Delta$ appears, which is the
+angle between the planes of incidence and refraction on each side of the
+interface.</p>
+<p><strong>(b)</strong> The reflection laws (29)–(31) determine uniquely the alternative
+reflection laws</p>
+<p>$$\theta_r = \pi - \theta_i, \tag{41}$$</p>
+<p>$$\psi_r = -\psi_i, \tag{42}$$</p>
+<p>$$\beta_r = \beta_i. \tag{43}$$</p>
+<p>The proof is as follows: One can substitute Eqs. (29) and (31) into Eq. (30) by
+the use of trigonometric and hyperbolic sum rules. Solving the resulting
+second-order equation by division (with the trivial solution $\sinh^2\beta_r =
+\sinh^2\beta_i$) yields</p>
+<p>$$\sinh^2\beta_r = \sinh^2\beta_i\sin^2\theta_i\cos^2\psi_i - \cos^2\psi_i. \tag{44}$$</p>
+<p>Because all quantities are real this equation implies that $\beta_r \le \beta_i$.
+But, because Eqs. (29)–(31) are symmetric with respect to the interchange
+$i \leftrightarrow r$, a symmetric relation $\beta_i \le \beta_r$ also holds.
+Therefore, $\beta_r$ is equal to $\beta_i$, which implies Eqs. (41)–(43). A last
+remark is that the unusual law $\theta_r = \pi - \theta_i$ (instead of $\theta_r =
+-\theta_i$) comes from the definition (23).</p>
+<p><strong>(c)</strong> The conditions for the occurrence of the unusual case $\Delta \ne 0$ are
+investigated. From Eq. (33) one deduces that this unusual case occurs only when
+the right-hand side of Eq. (33) is nonzero. Therefore, for purely inhomogeneous
+waves, when Eq. (39) fails, and when the arguments of the complex refractive
+indices of the two media are different, the deflection angle does not vanish.</p>
+<p><strong>(d)</strong> Finally, Eqs. (34) and (35) give a hint about the possible ways to
+generate purely inhomogeneous waves from a homogeneous incident wave. If
+$\beta_i = 0$, one can find with a little algebra that</p>
+<p>$$|\tilde n_t|\sinh\beta_t\sin\psi_t\cos\theta_t = -|\tilde n_i|\sin(\eta_i-\eta_t)(\sin\theta_i\cos\Delta). \tag{45}$$</p>
+<p>This means that generally $\beta_t \ne 0$ only if $(\eta_i - \eta_t) \ne 0$. The
+special cases are when the transmitted wave is evanescent ($\theta_t = \pi/2$) or
+when $\psi_t = 0$ or $\Delta = \pi/2$.</p>
+<p><strong>Numerical solution of the transmitted wave (branch/selection statement).</strong>
+Numerically the direct solution of the generalized laws (32)–(35) in terms of the
+parameters of the transmitted wave involves finding the unique solution of four
+simultaneous nonlinear equations. However, the multivaluedness of the inverse
+trigonometric functions and the many different conditions for signs and bounds of
+the unknown variables makes direct solution complicated. The authors preferred to
+obtain the transmitted parameters by disentangling the transmitted wave vector,
+which can be simply calculated using the dispersion relation (5) and the
+conservation of the tangential components (27). The deflection angle can then be
+obtained by forming the scalar products involved in its definition (24). The
+generalized laws (32)–(35) were checked to be satisfied by this numerical
+solution.</p>
+<h2 id="dynamics-generalized-polarizations-and-generalized-fresnel-laws">Dynamics: Generalized Polarizations and Generalized Fresnel Laws</h2>
+<p>At the interface the integral form of Maxwell's equations allows one to derive the
+continuity or discontinuity equations for the fields between the two media:</p>
+<p>$$\hat s\wedge\mathbf{E}_i + \hat s\wedge\mathbf{E}_r - \hat s\wedge\mathbf{E}_t = 0, \tag{46}$$</p>
+<p>$$\mu_i\,\hat s\cdot(\mathbf{H}_i + \mathbf{H}_r) - \mu_t\,\hat s\cdot(\mathbf{H}_t) = 0, \tag{47}$$</p>
+<p>$$\hat s\wedge\mathbf{H}_i + \hat s\wedge\mathbf{H}_r - \hat s\wedge\mathbf{H}_t = 0, \tag{48}$$</p>
+<p>$$\epsilon_i\,\hat s\cdot(\mathbf{E}_i + \mathbf{E}_r) - \epsilon_t\,\hat s\cdot(\mathbf{E}_t) = \frac{\tilde\Sigma}{2}. \tag{49}$$</p>
+<p>In the derivation of Eqs. (46)–(49) the fact is used that the surface current
+density vanishes if the quantities $\epsilon$, $\mu$, and $\sigma$ remain constant
+infinitely close to the interface. As a consequence, the parallel component of
+$\mathbf{H}$ remains continuous. On the other hand the surface charge density
+$\tilde\Sigma$, which was retained in Eq. (49), does not vanish whenever</p>
+<p>$$\epsilon_i\sigma_t - \epsilon_t\sigma_i \ne 0. \tag{50}$$</p>
+<p>This is easily checked by examining the equation for the conservation of charge and
+Ohm's law on each side of the interface (see, for example, Ref. 32, p. 555).</p>
+<p>Generalized TE and TM polarizations with respect to the interface can be defined
+only by use of complex orthogonal unit vectors,</p>
+<p>$$\mathbf{q}_1 = \frac{\hat s\wedge\mathbf{n}}{[(\hat s\wedge\mathbf{n})^2]^{1/2}}, \qquad \mathbf{q}_2 = \mathbf{n}\wedge\mathbf{q}_1, \tag{51}$$</p>
+<p>satisfying $\mathbf{q}_1^2 = \mathbf{q}_2^2 = 1$, $\mathbf{q}_1\cdot\mathbf{q}_2 = 0$
+(but $\mathbf{q}<em>1\cdot\mathbf{q}<em>2^* \ne 0$), and $\mathbf{q}<em>1 = (\mathbf{q}<em>2
+\wedge\hat s)/(\hat s\cdot\mathbf{n})$. The projections $(E</em>{PM}, E</em>{PE})$ and
+$(H</em>{PM}, H</em>{PE})$ of the electric and magnetic fields $\mathbf{E}_0$ and
+$\mathbf{H}_0$ along $(\mathbf{q}_1, \mathbf{q}_2)$, respectively, are defined by</p>
+<p>$$\mathbf{E}<em>{PE} = E</em>{PE}\mathbf{q}<em>1, \qquad \mathbf{H}</em>{PE} = H_{PE}\mathbf{q}_2, \tag{52}$$</p>
+<p>$$\mathbf{E}<em>{PM} = E</em>{PM}\mathbf{q}<em>2, \qquad \mathbf{H}</em>{PM} = H_{PM}\mathbf{q}_1. \tag{53}$$</p>
+<p>The two sets of modes satisfy independently Maxwell's equations (2)–(4) and are
+not coupled by the interface. One can also write the complex projections as</p>
+<p>$$E_{PE} = \mathbf{q}_1\cdot\mathbf{E}<em>0, \qquad H</em>{PE} = \mathbf{q}_2\cdot\mathbf{H}_0, \tag{54}$$</p>
+<p>$$E_{PM} = \mathbf{q}_2\cdot\mathbf{E}<em>0, \qquad H</em>{PM} = \mathbf{q}_1\cdot\mathbf{H}_0. \tag{55}$$</p>
+<p>Because these generalized modes possess a longitudinal component one cannot
+meaningfully use the designation generalized TE modes. They are called instead
+parallel electric (PE) modes because the polarization ellipse of the electric
+field $\mathbf{E}<em>{PE} = E</em>{PE}\mathbf{q}<em>1$ always remains parallel to the
+interface plane ($\hat s\cdot\mathbf{E}</em>{PE} = 0$). Similar considerations hold of
+course for the parallel magnetic (PM) modes. Using Jones's parameterization one can
+easily see that these modes are in general elliptically polarized, e.g.,</p>
+<p>$$\mathbf{E}<em>{PE} = A</em>{PE}\exp(i\delta_{PE})[\mathbf{e}<em>{PE} + (-i\tanh\beta)(\hat n</em>\perp\cdot\mathbf{e}<em>{PE})\hat n</em>\parallel], \tag{56}$$</p>
+<p>where</p>
+<p>$$\mathbf{e}<em>{PE} = \frac{\hat e_1 + \chi</em>{PE}\hat e_2}{(1 + |\chi_{PE}|^2)^{1/2}}, \tag{57}$$</p>
+<p>$$\chi_{PE} = \frac{i\tanh\beta\cos\theta\cos\psi}{\sin\theta - i\tanh\beta\cos\theta\sin\psi}. \tag{58}$$</p>
+<p>Solving the boundary conditions (46)–(49) one derives the generalized Fresnel laws
+for PE-polarized HIPW's:</p>
+<p>$$E_{PEr} = r_{PE}E_{PEi} \quad\text{with}\quad r_{PE} = \left(\frac{\hat s\cdot\mathbf{k}_i/\mu_i - \hat s\cdot\mathbf{k}_t/\mu_t}{\hat s\cdot\mathbf{k}_i/\mu_i + \hat s\cdot\mathbf{k}_t/\mu_t}\right), \tag{59}$$</p>
+<p>$$E_{PEt} = t_{PE}E_{PEi} \quad\text{with}\quad t_{PE} = \left(\frac{2\hat s\cdot\mathbf{k}_i/\mu_i}{\hat s\cdot\mathbf{k}_i/\mu_i + \hat s\cdot\mathbf{k}_t/\mu_t}\right). \tag{60}$$</p>
+<p>For PM-polarized HIPW's,</p>
+<p>$$H_{PMr} = r_{PM}H_{PMi} \quad\text{with}\quad r_{PM} = \left(\frac{\hat s\cdot\mathbf{k}_i/\bar\epsilon_i - \hat s\cdot\mathbf{k}_t/\bar\epsilon_t}{\hat s\cdot\mathbf{k}_i/\bar\epsilon_i + \hat s\cdot\mathbf{k}_t/\bar\epsilon_t}\right), \tag{61}$$</p>
+<p>$$H_{PMt} = t_{PM}H_{PMi} \quad\text{with}\quad t_{PM} = \left(\frac{2\hat s\cdot\mathbf{k}_i/\bar\epsilon_i}{\hat s\cdot\mathbf{k}_i/\bar\epsilon_i + \hat s\cdot\mathbf{k}_t/\bar\epsilon_t}\right). \tag{62}$$</p>
+<p>These laws are kept in condensed form because developing the complex scalar
+products in terms of the parameterization is cumbersome. Because most often one
+deals with electric fields, it is noted here that Eq. (61) holds also for $E_{PM}$
+because $E_{PM} = -[\tilde n/(\omega\epsilon_0\mu)]\,H_{PM}$ [?], and that Eq. (62)
+can be replaced by the following nonsymmetrical expression:</p>
+<p>$$E_{PMt} = \left[\frac{2\tilde n_t(\hat s\cdot\mathbf{k}_i)}{\tilde n_i(\bar\epsilon_i/\bar\epsilon_t)(\hat s\cdot\mathbf{k}_i) + \tilde n_t(\hat s\cdot\mathbf{k}<em>t)}\right]E</em>{PMi}. \tag{63}$$</p>
+<p>From Eq. (49) the surface charge density at the interface can be evaluated. It is
+noted that PE waves do not generate a surface charge density. It has been checked
+that the expressions of Fresnel coefficients for PM waves $r_{PM}$ and $t_{PM}$
+were compatible with the continuity equation for charges at the interface cited
+above [relation (50)].</p>
+<p>To conclude this section it is mentioned first that the transmission of an
+arbitrarily polarized wave can be calculated using the principle of linear
+superposition in PE and PM modes with respect to this interface. Second, <strong>the
+Fresnel coefficients $r_{PE}$, $t_{PE}$, $r_{PM}$, $t_{PM}$ given by Eqs.
+(59)–(62), respectively, also play an important role for the formulation of energy
+balance and reciprocity relations, which are extensively discussed in a subsequent
+paper.²⁹</strong></p>
+<h2 id="proposal-for-an-experiment">Proposal for an Experiment</h2>
+<p>An experimental verification of the generalized laws can be made under various
+circumstances. In Fig. 2 a case is proposed that could be realized in practice to
+generate a HIPW and demonstrate a deflection. Equation (33) indicates that such a
+deflection occurs only under restricted conditions, that is, when the right-hand
+side of Eq. (33) is nonzero [e.g., at an interface between an absorbing and a
+transparent medium, when Eq. (39) fails]. Therefore one might expect to observe a
+deflection at the second interface of an absorbing wedge for particular
+orientations of an incoming ordinary plane wave. The implicit assumption here is
+that the lateral spatial extent of the incoming beam is so small that a
+superposition of the multiply reflected waves in the wedge at the second interface
+is avoided. In Fig. 2 the different media are air, rutile (TiO₂), indium tin oxide
+(ITO:SnO₂/In₂O₃), and air, which have the following refractive indices at a
+wavelength of 633 nm: 1, 2.6, 2, and 1, respectively. Only the ITO wedge is
+slightly absorbing; its absorption coefficient $\alpha = -2k_0\,\mathrm{Im}(\tilde
+n)$ is equal to 0.214 μm⁻¹. The role of the rutile–ITO interface is to create the
+HIPW, and the role of the ITO–air interface (which is tilted with respect to the
+normal out of the plane of the page) is to show the peculiarities of the
+generalized laws. The calculated angles (angles of incidence, reflection,
+refraction, deflection, etc.) are displayed in Table 1. Near normal incidence the
+deflection angle $\Delta$ has an appreciable magnitude of 27°, and the wave has a
+slightly elliptical polarization.</p>
+<p>[Figure 2: Proposed experiment to test the generalized Snell–Descartes and Fresnel
+laws in an ITO wedge on a rutile slab. A linearly polarized PE homogeneous plane
+wave is incident upon the rutile slab, coupled onto the rutile–ITO interface where
+the HIPW is generated. The orientation of the ITO–air final interface is such that
+$\psi \ne \pi/2$; therefore only the generalized laws are valid for that interface.
+The different angles and parameters are indicated in Table 1 and are not to scale
+in the figure.]</p>
+<p><strong>Table 1. Angles and Parameters of the HIPW and of Each of the Layers in the
+Proposed Experiment</strong> (angles in degrees; material parameters at 633 nm).</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>$n$</th>
+<th>$\alpha$ (μm⁻¹)</th>
+<th>$\theta_i$</th>
+<th>$\psi$</th>
+<th>$\beta$</th>
+<th>$\varphi$</th>
+<th>$\varepsilon$</th>
+<th>$\Delta$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rutile</td>
+<td>2.6</td>
+<td>0</td>
+<td>47</td>
+<td>90</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>ITO (w.r.t. first interface)</td>
+<td>2.0</td>
+<td>0.214</td>
+<td>71.92</td>
+<td>−90</td>
+<td>$1.57\times10^{-2}$</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>ITO (w.r.t. second interface)</td>
+<td>2.0</td>
+<td>0.214</td>
+<td>0.01</td>
+<td>22</td>
+<td>$1.57\times10^{-2}$</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Air</td>
+<td>1.0</td>
+<td>0</td>
+<td>$1.86\times10^{-2}$</td>
+<td>−5.16</td>
+<td>$3.13\times10^{-2}$</td>
+<td>27.16</td>
+<td>$2.4\times10^{-3}$</td>
+<td>27.16</td>
+</tr>
+</tbody>
+</table>
+<h2 id="conclusions">Conclusions</h2>
+<p>A generalization of complex Snell–Descartes and Fresnel laws has been derived for
+the most general kind of plane wave, that is, the HIPW. The polarization
+properties of HIPW's and the form of generalized PE and PM modes have been
+determined. The theory does not include anisotropic materials (birefringence) or
+partial polarization states. It includes arbitrary values of all the wave
+quantities specified by the parameterization angles $\theta_i$, $\theta_r$,
+$\theta_t$, $\psi_i$, $\psi_r$, $\psi_t$, $\Delta$; the plane-wave inhomogeneities
+$\beta_i$, $\beta_r$, $\beta_t$; and homogeneous isotropic dissipative media
+characterized by the complex refractive indices $\tilde n_i$, $\tilde n_t$. <strong>The
+theory can describe numerous known phenomena, such as total internal reflection,
+polarization by reflection (Brewster), metallic-type reflection, refraction of
+metals, the skin effect, and surface waves at the interface.</strong> New phenomena are
+predicted by the present theory, which cannot be described by standard reflection
+and refraction laws, when the incident wave includes an inhomogeneity in the
+transverse direction [when Eq. (39) fails]. In particular a deflection of the HIPW
+by the interface [characterized by the deflection angle $\Delta$, Eqs. (24)] is
+predicted when the condition (50) is satisfied. These effects should be observable
+in the limited region of space where edge diffraction effects that are due to the
+finite lateral spatial extension of the incoming beam are negligible. To the best
+of the authors' knowledge, these new phenomena do not seem to have been noticed
+before (Refs. 27, 28, 33), because in all usual problems starting from ordinary
+homogeneous plane waves that are incident upon an arbitrary set of parallel
+interfaces Eq. (39) remains valid. An experiment has been proposed to demonstrate
+the generalized laws and the deflection. Finally, it should also be mentioned that
+once a HIPW is generated the standard Snell–Descartes and Fresnel laws fail also
+at an interface between pure dielectrics even if the wave is not deflected. It is
+not yet clear whether such effects could be usefully exploited in optical devices.
+Thin-film technology may one day face layers with nonparallel interfaces, where the
+phenomena discussed here might become important. Further generalizations for static
+or moving interfaces between birefringent or optically active media should be
+possible in the classical and the relativistic cases (Refs. 30, 1).</p>
+<h2 id="appendix-a-complex-vectorial-algebra">Appendix A. Complex Vectorial Algebra</h2>
+<p>Because complex vector identities are not usually well known and play an important
+role in this scheme, the main results for the two kinds of scalar product are
+presented. Let $\mathbf{a}$, $\mathbf{b}$, $\mathbf{c}$, $\mathbf{d}$ be four
+arbitrary complex vectors. In this paper the scalar product and the vectorial
+product are defined as</p>
+<p>$$\mathbf{a}\cdot\mathbf{b} = \sum_{i=1}^{3} a_i b_i = \mathbf{b}\cdot\mathbf{a}, \tag{A1}$$</p>
+<p>$$\mathbf{a}\wedge\mathbf{b} = \sum \epsilon_{ijk} a_j b_k = -\mathbf{b}\wedge\mathbf{a}, \tag{A2}$$</p>
+<p>respectively, where $\epsilon_{ijk}$ is the fully antisymmetric tensor of rank two
+[sic; rank three]. In this case all the usual vector identities that hold for real
+vectors are valid:</p>
+<p>$$\mathbf{a}\cdot(\mathbf{b}\wedge\mathbf{c}) = \mathbf{c}\cdot(\mathbf{a}\wedge\mathbf{b}) = \mathbf{b}\cdot(\mathbf{c}\wedge\mathbf{a}), \tag{A3}$$</p>
+<p>$$\mathbf{a}\wedge(\mathbf{b}\wedge\mathbf{c}) = (\mathbf{a}\cdot\mathbf{c})\mathbf{b} - (\mathbf{a}\cdot\mathbf{b})\mathbf{c}, \tag{A4}$$</p>
+<p>$$\mathbf{a}\wedge(\mathbf{b}\wedge\mathbf{c}) + \mathbf{b}\wedge(\mathbf{c}\wedge\mathbf{a}) + \mathbf{c}\wedge(\mathbf{a}\wedge\mathbf{b}) = 0, \tag{A5}$$</p>
+<p>$$(\mathbf{a}\wedge\mathbf{b})\cdot(\mathbf{c}\wedge\mathbf{d}) = (\mathbf{c}\cdot\mathbf{a})(\mathbf{d}\cdot\mathbf{b}) - (\mathbf{d}\cdot\mathbf{a})(\mathbf{c}\cdot\mathbf{b}), \tag{A6}$$</p>
+<p>$$(\mathbf{a}\wedge\mathbf{b})\wedge(\mathbf{c}\wedge\mathbf{d}) = [(\mathbf{c}\wedge\mathbf{d})\cdot\mathbf{a}]\mathbf{b} - [(\mathbf{c}\wedge\mathbf{d})\cdot\mathbf{b}]\mathbf{a} = [(\mathbf{a}\wedge\mathbf{b})\cdot\mathbf{d}]\mathbf{c} - [(\mathbf{a}\wedge\mathbf{b})\cdot\mathbf{c}]\mathbf{d}. \tag{A7}$$</p>
+<p>A last very useful identity allows one to perform the decomposition of an arbitrary
+real or complex vector $\mathbf{x}$ along three noncollinear vectors:</p>
+<p>$$[(\mathbf{b}\wedge\mathbf{c})\cdot\mathbf{a}]\mathbf{x} = [(\mathbf{b}\wedge\mathbf{c})\cdot\mathbf{x}]\mathbf{a} + [(\mathbf{c}\wedge\mathbf{a})\cdot\mathbf{x}]\mathbf{b} + [(\mathbf{a}\wedge\mathbf{b})\cdot\mathbf{x}]\mathbf{c}. \tag{A8}$$</p>
+<p>On the other hand the scalar product for complex vectors is sometimes defined as</p>
+<p>$$\mathbf{a}\circ\mathbf{b} = \sum_{i=1}^{3} a_i^* b_i = \mathbf{a}^*\cdot\mathbf{b}, \tag{A9}$$</p>
+<p>because the real norm of a complex vector is then properly given by the scalar
+product of the vector with itself. This definition is somewhat awkward because most
+identities (A3)–(A8) do not remain valid. A simple way that was found to solve this
+problem is to redefine the vectorial product:</p>
+<p>$$\mathbf{a}\overset{\wedge}{\circ}\mathbf{b} = \sum_{i=1}^{3}\epsilon_{ijk}a_j^* b_k^* = \mathbf{a}^<em>\wedge\mathbf{b}^</em> = -\mathbf{b}\overset{\wedge}{\circ}\mathbf{a}. \tag{A10}$$</p>
+<p>The identities (A3)–(A8) can now be used. It must, however, be emphasized that the
+order of the arguments in Eqs. (A3)–(A8) has been carefully chosen and must now be
+absolutely respected because the scalar product is not commutative anymore:
+$\mathbf{a}\circ\mathbf{b} \ne \mathbf{b}\circ\mathbf{a}$.</p>
+<h2 id="acknowledgments">Acknowledgments</h2>
+<p>The authors thank R. M. A. Azzam, F. K. Reinhart, and E. Wolf for useful
+discussions; C. K. Carniglia, who provided an extensive bibliography on the subject
+of refraction between two absorbing media and the mixed Poynting vector (Ref. 34);
+and Ron Miles for critical readings of the manuscript.</p>
+<h2 id="references">References</h2>
+<p>Full reference list omitted. Key entries relevant to GOAD work:</p>
+<ul>
+<li>Ref. 24: M. A. Dupertuis and M. Proctor, "Generalization of complex
+  Snell–Descartes and Fresnel laws," <em>Opt. Photon. News</em> <strong>1</strong>(9), p. A-126
+  (1990). (Prior conference note by the same authors.)</li>
+<li>Ref. 29 (the "subsequent paper" / companion paper on energy): M. A. Dupertuis,
+  B. Acklin, and M. Proctor, "Generalized energy balance and reciprocity relations
+  for thin-film optics," <em>J. Opt. Soc. Am. A</em> <strong>11</strong>, 1167–1174 (1994). (Immediately
+  following article, same issue.)</li>
+<li>Ref. 34: C. K. Carniglia, "Reflection and transmission at a boundary between two
+  absorbing media: a partial bibliography," presented at the Thin Films Technical
+  Group meeting, Optical Society of America Annual Meeting, November 8, 1990,
+  Boston, Mass.</li>
+</ul>
+<hr />
+<h2 id="collected-uncertain-glyph-readings">Collected uncertain glyph readings <code>[?]</code></h2>
+<ul>
+<li><strong>Eq. (44)</strong> RHS <code>$\sinh^2\beta_i\sin^2\theta_i\cos^2\psi_i - \cos^2\psi_i$</code>:
+  the exact grouping of factors and the trailing <code>$-\cos^2\psi_i$</code> term is at the
+  limit of legibility at the rendered resolution. The physical argument in the
+  text (that the equation forces $\beta_r \le \beta_i$, hence by symmetry
+  $\beta_r = \beta_i$) is clear, but the precise RHS should be re-checked against a
+  higher-resolution scan before being quoted numerically.</li>
+<li><strong>Eq. (56)</strong>: the <code>+</code> joining <code>$\mathbf{e}_{PE}$</code> and the longitudinal term
+  <code>$(-i\tanh\beta)(\hat n_\perp\cdot\mathbf{e}_{PE})\hat n_\parallel$</code> was inferred
+  from the structure of Eq. (12); the printed bracket separator was hard to read.</li>
+<li><strong>Prefactor $E_{PM} = -[\tilde n/(\omega\epsilon_0\mu)]H_{PM}$</strong> (unnumbered,
+  page 5 right column): the exact denominator (whether it is
+  $\omega\epsilon_0\mu$, $\omega\epsilon_0\bar\epsilon$, or similar) is uncertain
+  and looks dimensionally odd as read; verify against a cleaner scan.</li>
+<li><strong>Eq. (A2)</strong>: the text describes $\epsilon_{ijk}$ as "the fully antisymmetric
+  tensor of rank two" — this is a printed error in the original (it is rank three);
+  transcribed verbatim with a <code>[sic]</code>.</li>
+<li>Media subscripts on <code>$|\tilde n|$</code>, <code>$\beta$</code>, and <code>$\theta$</code> in Eqs. (32)–(35)
+  (i vs t) were read carefully but a couple sit near the resolution limit; the
+  physically-required assignment (LHS = transmitted quantities, RHS = incident)
+  was used where a raw glyph was ambiguous.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.sections", "navigation.instant", "navigation.tabs", "navigation.tabs.sticky", "navigation.footer", "navigation.indexes", "content.tabs.link", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

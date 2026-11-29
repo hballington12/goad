@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../img/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.618322db.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1289,7 +1289,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
 <span class="c1"># Solve the problem and access results</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 <span class="n">results</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span>
@@ -1309,14 +1309,14 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 
 <span class="c1"># Get the 2D Mueller matrix</span>
 <span class="n">mueller</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">mueller</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Number of bins: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mueller</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Mueller matrix elements per bin: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mueller</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>  <span class="c1"># 16 elements</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of bins: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mueller</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mueller matrix elements per bin: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mueller</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># 16 elements</span>
 </code></pre></div>
 </div>
 </div>
@@ -1329,18 +1329,18 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 
 <span class="c1"># Get the 1D phi-integrated Mueller matrix</span>
 <span class="n">mueller_1d</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">mueller_1d</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Number of theta bins: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mueller_1d</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of theta bins: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mueller_1d</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-<p>The 1D Mueller matrix integrates over all phi angles at each theta, providing an azimuthally-averaged scattering pattern.</p>
+<p>The 1D Mueller matrix integrates over all phi angles at each theta. Note that this is an integral, not an average: the 1D values carry a factor of the phi range in radians relative to the differential (per-direction) 2D values. For an azimuthally symmetric pattern integrated over the full phi range, the 1D value equals 2&pi; times the differential value at the same theta. This convention makes cross sections follow directly from the theta integral of the 1D matrix. When comparing a 1D value against a single-bin zone output (for example the forward or backward zone, which are differential point samples), divide the 1D value by 2&pi;.</p>
 <h3 id="mueller-matrix-components">Mueller Matrix Components</h3>
 <p>GOAD separates scattering into beam and external diffraction components:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="4:1"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.8 200.5c-7.7-30.9-22.3-54.2-53.4-54.2h-40.1v47.4c0 36.8-31.2 67.8-66.8 67.8H172.7c-29.2 0-53.4 25-53.4 54.3v101.8c0 29 25.2 46 53.4 54.3 33.8 9.9 66.3 11.7 106.8 0 26.9-7.8 53.4-23.5 53.4-54.3v-40.7H226.2v-13.6h160.2c31.1 0 42.6-21.7 53.4-54.2 11.2-33.5 10.7-65.7 0-108.6M286.2 444.7a20.4 20.4 0 1 1 0-40.7 20.4 20.4 0 1 1 0 40.7M167.8 248.1h106.8c29.7 0 53.4-24.5 53.4-54.3V91.9c0-29-24.4-50.7-53.4-55.6-35.8-5.9-74.7-5.6-106.8.1-45.2 8-53.4 24.7-53.4 55.6v40.7h106.9v13.6h-147c-31.1 0-58.3 18.7-66.8 54.2-9.8 40.7-10.2 66.1 0 108.6 7.6 31.6 25.7 54.2 56.8 54.2H101v-48.8c0-35.3 30.5-66.4 66.8-66.4m-6.6-183.4a20.4 20.4 0 1 1 0 40.8 20.4 20.4 0 1 1 0-40.8"/></svg></span> Python</label></div>
@@ -1348,7 +1348,7 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 
@@ -1377,19 +1377,19 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 
 <span class="c1"># Get 2D bins (theta, phi pairs)</span>
 <span class="n">bins_2d</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">bins</span>
 <span class="k">for</span> <span class="n">theta</span><span class="p">,</span> <span class="n">phi</span> <span class="ow">in</span> <span class="n">bins_2d</span><span class="p">[:</span><span class="mi">5</span><span class="p">]:</span>  <span class="c1"># First 5 bins</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Theta: </span><span class="si">{</span><span class="n">theta</span><span class="si">}</span><span class="s2">°, Phi: </span><span class="si">{</span><span class="n">phi</span><span class="si">}</span><span class="s2">°&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Theta: </span><span class="si">{</span><span class="n">theta</span><span class="si">}</span><span class="s2">°, Phi: </span><span class="si">{</span><span class="n">phi</span><span class="si">}</span><span class="s2">°"</span><span class="p">)</span>
 
 <span class="c1"># Get 1D bins (theta only)</span>
 <span class="n">bins_1d</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">bins_1d</span>
 <span class="k">if</span> <span class="n">bins_1d</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Theta values: </span><span class="si">{</span><span class="n">bins_1d</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Theta values: </span><span class="si">{</span><span class="n">bins_1d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1404,12 +1404,12 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 
 <span class="n">scat_cross</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">scat_cross</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Scattering cross section: </span><span class="si">{</span><span class="n">scat_cross</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Scattering cross section: </span><span class="si">{</span><span class="n">scat_cross</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1421,12 +1421,12 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 
 <span class="n">ext_cross</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">ext_cross</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Extinction cross section: </span><span class="si">{</span><span class="n">ext_cross</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Extinction cross section: </span><span class="si">{</span><span class="n">ext_cross</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1438,12 +1438,12 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 
 <span class="n">g</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">asymmetry</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Asymmetry parameter: </span><span class="si">{</span><span class="n">g</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Asymmetry parameter: </span><span class="si">{</span><span class="n">g</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1456,12 +1456,12 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 
 <span class="n">albedo</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">albedo</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Single scattering albedo: </span><span class="si">{</span><span class="n">albedo</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Single scattering albedo: </span><span class="si">{</span><span class="n">albedo</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1476,22 +1476,22 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 
 <span class="c1"># Access all zones</span>
 <span class="n">zones</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">zones</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Available zones: </span><span class="si">{</span><span class="n">zones</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Available zones: </span><span class="si">{</span><span class="n">zones</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Access specific zones by type</span>
 <span class="n">full_zone</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">full_zone</span>
 <span class="n">forward_zone</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">forward_zone</span>
 <span class="n">backward_zone</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">backward_zone</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Full zone: </span><span class="si">{</span><span class="n">full_zone</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">, bins: </span><span class="si">{</span><span class="n">full_zone</span><span class="o">.</span><span class="n">num_bins</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Forward zone: </span><span class="si">{</span><span class="n">forward_zone</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">, bins: </span><span class="si">{</span><span class="n">forward_zone</span><span class="o">.</span><span class="n">num_bins</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Backward zone: </span><span class="si">{</span><span class="n">backward_zone</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">, bins: </span><span class="si">{</span><span class="n">backward_zone</span><span class="o">.</span><span class="n">num_bins</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Full zone: </span><span class="si">{</span><span class="n">full_zone</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">, bins: </span><span class="si">{</span><span class="n">full_zone</span><span class="o">.</span><span class="n">num_bins</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Forward zone: </span><span class="si">{</span><span class="n">forward_zone</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">, bins: </span><span class="si">{</span><span class="n">forward_zone</span><span class="o">.</span><span class="n">num_bins</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Backward zone: </span><span class="si">{</span><span class="n">backward_zone</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">, bins: </span><span class="si">{</span><span class="n">backward_zone</span><span class="o">.</span><span class="n">num_bins</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1503,29 +1503,29 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 
 <span class="c1"># Full zone parameters (requires full theta coverage)</span>
 <span class="n">full_zone</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">full_zone</span>
 <span class="n">full_params</span> <span class="o">=</span> <span class="n">full_zone</span><span class="o">.</span><span class="n">params</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Scattering cross section: </span><span class="si">{</span><span class="n">full_params</span><span class="p">[</span><span class="s1">&#39;scatt_cross&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Extinction cross section: </span><span class="si">{</span><span class="n">full_params</span><span class="p">[</span><span class="s1">&#39;ext_cross&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Asymmetry parameter: </span><span class="si">{</span><span class="n">full_params</span><span class="p">[</span><span class="s1">&#39;asymmetry&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Single scattering albedo: </span><span class="si">{</span><span class="n">full_params</span><span class="p">[</span><span class="s1">&#39;albedo&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Scattering cross section: </span><span class="si">{</span><span class="n">full_params</span><span class="p">[</span><span class="s1">'scatt_cross'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Extinction cross section: </span><span class="si">{</span><span class="n">full_params</span><span class="p">[</span><span class="s1">'ext_cross'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Asymmetry parameter: </span><span class="si">{</span><span class="n">full_params</span><span class="p">[</span><span class="s1">'asymmetry'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Single scattering albedo: </span><span class="si">{</span><span class="n">full_params</span><span class="p">[</span><span class="s1">'albedo'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Backward zone parameters (lidar-relevant)</span>
 <span class="n">backward_zone</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">backward_zone</span>
 <span class="n">back_params</span> <span class="o">=</span> <span class="n">backward_zone</span><span class="o">.</span><span class="n">params</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Backscatter cross section: </span><span class="si">{</span><span class="n">back_params</span><span class="p">[</span><span class="s1">&#39;backscatter_cross&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Lidar ratio: </span><span class="si">{</span><span class="n">back_params</span><span class="p">[</span><span class="s1">&#39;lidar_ratio&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Depolarization ratio: </span><span class="si">{</span><span class="n">back_params</span><span class="p">[</span><span class="s1">&#39;depolarization_ratio&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Backscatter cross section: </span><span class="si">{</span><span class="n">back_params</span><span class="p">[</span><span class="s1">'backscatter_cross'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Lidar ratio: </span><span class="si">{</span><span class="n">back_params</span><span class="p">[</span><span class="s1">'lidar_ratio'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Depolarization ratio: </span><span class="si">{</span><span class="n">back_params</span><span class="p">[</span><span class="s1">'depolarization_ratio'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Forward zone parameters (optical theorem)</span>
 <span class="n">forward_zone</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">forward_zone</span>
 <span class="n">fwd_params</span> <span class="o">=</span> <span class="n">forward_zone</span><span class="o">.</span><span class="n">params</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Extinction (optical theorem): </span><span class="si">{</span><span class="n">fwd_params</span><span class="p">[</span><span class="s1">&#39;ext_cross_optical_theorem&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Extinction (optical theorem): </span><span class="si">{</span><span class="n">fwd_params</span><span class="p">[</span><span class="s1">'ext_cross_optical_theorem'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1554,7 +1554,7 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 
@@ -1565,8 +1565,8 @@
 <span class="n">bins</span> <span class="o">=</span> <span class="n">zone</span><span class="o">.</span><span class="n">bins</span>  <span class="c1"># Angular bins for this zone</span>
 <span class="n">bins_1d</span> <span class="o">=</span> <span class="n">zone</span><span class="o">.</span><span class="n">bins_1d</span>  <span class="c1"># 1D theta bins</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Zone &#39;</span><span class="si">{</span><span class="n">zone</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">&#39; has </span><span class="si">{</span><span class="n">zone</span><span class="o">.</span><span class="n">num_bins</span><span class="si">}</span><span class="s2"> bins&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Mueller matrix shape: </span><span class="si">{</span><span class="n">mueller</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Zone '</span><span class="si">{</span><span class="n">zone</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">' has </span><span class="si">{</span><span class="n">zone</span><span class="o">.</span><span class="n">num_bins</span><span class="si">}</span><span class="s2"> bins"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mueller matrix shape: </span><span class="si">{</span><span class="n">mueller</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1578,27 +1578,27 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">Settings</span><span class="p">(),</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
 
 <span class="n">powers</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">powers</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Input power: </span><span class="si">{</span><span class="n">powers</span><span class="p">[</span><span class="s1">&#39;input&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Output power: </span><span class="si">{</span><span class="n">powers</span><span class="p">[</span><span class="s1">&#39;output&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Absorbed power: </span><span class="si">{</span><span class="n">powers</span><span class="p">[</span><span class="s1">&#39;absorbed&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Missing power: </span><span class="si">{</span><span class="n">powers</span><span class="p">[</span><span class="s1">&#39;missing&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Input power: </span><span class="si">{</span><span class="n">powers</span><span class="p">[</span><span class="s1">'input'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Output power: </span><span class="si">{</span><span class="n">powers</span><span class="p">[</span><span class="s1">'output'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Absorbed power: </span><span class="si">{</span><span class="n">powers</span><span class="p">[</span><span class="s1">'absorbed'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing power: </span><span class="si">{</span><span class="n">powers</span><span class="p">[</span><span class="s1">'missing'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Check energy conservation</span>
 <span class="n">total_accounted</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">powers</span><span class="p">[</span><span class="s2">&quot;output&quot;</span><span class="p">]</span>
-    <span class="o">+</span> <span class="n">powers</span><span class="p">[</span><span class="s2">&quot;absorbed&quot;</span><span class="p">]</span>
-    <span class="o">+</span> <span class="n">powers</span><span class="p">[</span><span class="s2">&quot;trnc_ref&quot;</span><span class="p">]</span>
-    <span class="o">+</span> <span class="n">powers</span><span class="p">[</span><span class="s2">&quot;trnc_rec&quot;</span><span class="p">]</span>
-    <span class="o">+</span> <span class="n">powers</span><span class="p">[</span><span class="s2">&quot;trnc_clip&quot;</span><span class="p">]</span>
-    <span class="o">+</span> <span class="n">powers</span><span class="p">[</span><span class="s2">&quot;trnc_energy&quot;</span><span class="p">]</span>
-    <span class="o">+</span> <span class="n">powers</span><span class="p">[</span><span class="s2">&quot;trnc_area&quot;</span><span class="p">]</span>
+    <span class="n">powers</span><span class="p">[</span><span class="s2">"output"</span><span class="p">]</span>
+    <span class="o">+</span> <span class="n">powers</span><span class="p">[</span><span class="s2">"absorbed"</span><span class="p">]</span>
+    <span class="o">+</span> <span class="n">powers</span><span class="p">[</span><span class="s2">"trnc_ref"</span><span class="p">]</span>
+    <span class="o">+</span> <span class="n">powers</span><span class="p">[</span><span class="s2">"trnc_rec"</span><span class="p">]</span>
+    <span class="o">+</span> <span class="n">powers</span><span class="p">[</span><span class="s2">"trnc_clip"</span><span class="p">]</span>
+    <span class="o">+</span> <span class="n">powers</span><span class="p">[</span><span class="s2">"trnc_energy"</span><span class="p">]</span>
+    <span class="o">+</span> <span class="n">powers</span><span class="p">[</span><span class="s2">"trnc_area"</span><span class="p">]</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Energy conservation error: </span><span class="si">{</span><span class="n">powers</span><span class="p">[</span><span class="s1">&#39;input&#39;</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">total_accounted</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Energy conservation error: </span><span class="si">{</span><span class="n">powers</span><span class="p">[</span><span class="s1">'input'</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">total_accounted</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1626,7 +1626,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">BinningScheme</span><span class="p">,</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Orientation</span><span class="p">,</span> <span class="n">Settings</span><span class="p">,</span> <span class="n">ZoneConfig</span>
 
 <span class="c1"># Configure and solve</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span>
     <span class="n">wavelength</span><span class="o">=</span><span class="mf">0.532</span><span class="p">,</span>
     <span class="n">orientation</span><span class="o">=</span><span class="n">Orientation</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">num_orients</span><span class="o">=</span><span class="mi">100</span><span class="p">),</span>
@@ -1644,21 +1644,21 @@
 <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">bins_1d</span><span class="p">)</span>
 
 <span class="c1"># Print integrated parameters</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Scattering cross section: </span><span class="si">{</span><span class="n">results</span><span class="o">.</span><span class="n">scat_cross</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Extinction cross section: </span><span class="si">{</span><span class="n">results</span><span class="o">.</span><span class="n">ext_cross</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Asymmetry parameter: </span><span class="si">{</span><span class="n">results</span><span class="o">.</span><span class="n">asymmetry</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Single scattering albedo: </span><span class="si">{</span><span class="n">results</span><span class="o">.</span><span class="n">albedo</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Scattering cross section: </span><span class="si">{</span><span class="n">results</span><span class="o">.</span><span class="n">scat_cross</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Extinction cross section: </span><span class="si">{</span><span class="n">results</span><span class="o">.</span><span class="n">ext_cross</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Asymmetry parameter: </span><span class="si">{</span><span class="n">results</span><span class="o">.</span><span class="n">asymmetry</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Single scattering albedo: </span><span class="si">{</span><span class="n">results</span><span class="o">.</span><span class="n">albedo</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Access zone-specific parameters</span>
 <span class="n">backward</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">backward_zone</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Lidar ratio: </span><span class="si">{</span><span class="n">backward</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;lidar_ratio&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Backscatter cross section: </span><span class="si">{</span><span class="n">backward</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;backscatter_cross&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Lidar ratio: </span><span class="si">{</span><span class="n">backward</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s1">'lidar_ratio'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Backscatter cross section: </span><span class="si">{</span><span class="n">backward</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s1">'backscatter_cross'</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Check power budget</span>
 <span class="n">powers</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">powers</span>
-<span class="n">efficiency</span> <span class="o">=</span> <span class="n">powers</span><span class="p">[</span><span class="s2">&quot;output&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">powers</span><span class="p">[</span><span class="s2">&quot;input&quot;</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Scattering efficiency: </span><span class="si">{</span><span class="n">efficiency</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Missing power fraction: </span><span class="si">{</span><span class="n">powers</span><span class="p">[</span><span class="s1">&#39;missing&#39;</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">powers</span><span class="p">[</span><span class="s1">&#39;input&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">efficiency</span> <span class="o">=</span> <span class="n">powers</span><span class="p">[</span><span class="s2">"output"</span><span class="p">]</span> <span class="o">/</span> <span class="n">powers</span><span class="p">[</span><span class="s2">"input"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Scattering efficiency: </span><span class="si">{</span><span class="n">efficiency</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing power fraction: </span><span class="si">{</span><span class="n">powers</span><span class="p">[</span><span class="s1">'missing'</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">powers</span><span class="p">[</span><span class="s1">'input'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1908,10 +1908,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tracking", "navigation.sections", "navigation.instant", "navigation.tabs", "navigation.tabs.sticky", "navigation.footer", "navigation.indexes", "content.tabs.link", "content.code.copy"], "search": "../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tracking", "navigation.sections", "navigation.instant", "navigation.tabs", "navigation.tabs.sticky", "navigation.footer", "navigation.indexes", "content.tabs.link", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.e71a0d61.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

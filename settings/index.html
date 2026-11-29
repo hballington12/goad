@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../img/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.618322db.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1437,7 +1437,7 @@
 
 <span class="c1"># Basic settings with minimal configuration</span>
 <span class="n">REFR_INDEX</span> <span class="o">=</span> <span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="n">REFR_INDEX</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="n">REFR_INDEX</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">()</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
@@ -1449,7 +1449,16 @@
 <p>By default, the refractive index is assigned to all geometries and their constituent shapes. For advanced use, see <a href="#containment-tree">Containment Tree</a>.</p>
 </blockquote>
 <h3 id="geometry">Geometry</h3>
-<p>The geometry defines the units of the problem. If your geometry file is in microns, then you should also specify the wavelength in microns. All faces in the geometry must be planar and have some non-zero area. GOAD will return with an error if there are faces with zero area (ie. extremely thin triangles), since it needs to compute normals of each face by a cross product of 2 non-colinear edge vectors. You can make geometries in the open-source <a href="https://www.blender.org/">Blender</a> software, or use some example geometries straight from Python <a href="https://github.com/hballington12/bpy-geometries">here</a>.</p>
+<p>The geometry defines the units of the problem. If your geometry file is in microns, then you should also specify the wavelength in microns. All faces in the geometry must be planar and have some non-zero area. GOAD will return with an error if there are faces with zero area (ie. extremely thin triangles), since it cannot compute a normal for them.</p>
+<p>GOAD checks the topology on load and refuses geometry that it cannot trace, with an error that names the shape and the problem. Each object (<code>o</code> in the OBJ file) is one shape, and:</p>
+<ul>
+<li>each object is made of closed surfaces: every edge is shared by exactly two faces. Vertices are matched by position, so files without shared vertex indices load;</li>
+<li>no surface crosses another surface;</li>
+<li>no surface of an object lies inside another surface of the same object. Put each inclusion or cavity in its own object inside the host, with its own refractive index (see <a href="#containment-tree">Containment Tree</a>). For an air pocket, set the index of its object to that of air;</li>
+<li>the bounding-box containment graph gives each shape its innermost enclosing shape.</li>
+</ul>
+<p>The vertex winding does not affect the results: GOAD finds the outward side of each face from the containment of the shapes. Inconsistent or inward winding gives a warning on load (a Python <code>UserWarning</code>). If you load a directory, every file must pass: GOAD refuses the directory and lists the files that fail.</p>
+<p>To set the index of every enclosed shape in an ensemble, loop over the shapes after loading: <code>if geom.parent_of(i) is not None: geom.set_refr_index(i, 1.0 + 0j)</code>. You can make geometries in the open-source <a href="https://www.blender.org/">Blender</a> software, or use some example geometries straight from Python <a href="https://github.com/hballington12/bpy-geometries">here</a>.</p>
 <p>If you specify a directory, GOAD will attempt to load all files with the <code>.obj</code> extension in the directory. It will then choose geometries at random for each orientation in the simulation. See <a href="#orientation-distribution">Orientation Distribution</a> for more details.</p>
 <p>Internally, the geometry (or list of geometries, if a directory was specified) holds a list of <code>Shape</code> objects. For simple particles, like a cube, there is just a single <code>Shape</code> object. If the scattering geometry is made up of multiple surfaces, then there will be one <code>Shape</code> for each surface. For example, a cube within a cube yields a single geometry with 2 constituent cube shapes.</p>
 <h3 id="containment-tree">Containment Tree</h3>
@@ -1459,7 +1468,7 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span>  <span class="c1"># noqa: E402</span>
 
-<span class="n">geom</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/multi_shape.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">geom</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/multi_shape.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">geom</span><span class="o">.</span><span class="n">containment_tree</span><span class="p">())</span>
 </code></pre></div>
 </div>
@@ -1481,7 +1490,7 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span>  <span class="c1"># noqa: E402</span>
 
-<span class="n">geom</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/multi_shape.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">geom</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/multi_shape.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
 
 <span class="c1"># Override the refractive index of individual shapes</span>
 <span class="n">geom</span><span class="o">.</span><span class="n">set_refr_index</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.5</span> <span class="o">+</span> <span class="mf">0.0</span><span class="n">j</span><span class="p">)</span>  <span class="c1"># Set shape 0 to 1.5</span>
@@ -1510,7 +1519,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>  <span class="c1"># noqa: E402</span>
 
 <span class="c1"># Configure wavelength (in micrometers)</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span>
     <span class="n">wavelength</span><span class="o">=</span><span class="mf">0.532</span><span class="p">,</span>  <span class="c1"># 532 nm</span>
 <span class="p">)</span>
@@ -1529,7 +1538,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>  <span class="c1"># noqa: E402</span>
 
 <span class="c1"># Configure refractive indices for particle and medium</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.5</span> <span class="o">+</span> <span class="mf">0.01</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.5</span> <span class="o">+</span> <span class="mf">0.01</span><span class="n">j</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span>
     <span class="n">medium_refr_index</span><span class="o">=</span><span class="mf">1.33</span> <span class="o">+</span> <span class="mf">0.0</span><span class="n">j</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1563,10 +1572,10 @@
 <span class="p">)</span>
 
 <span class="c1"># Configure particle orientation distribution</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span>
     <span class="n">orientation</span><span class="o">=</span><span class="n">Orientation</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span>
-        <span class="n">num_orients</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">euler_convention</span><span class="o">=</span><span class="n">EulerConvention</span><span class="p">(</span><span class="s2">&quot;ZYZ&quot;</span><span class="p">)</span>
+        <span class="n">num_orients</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">euler_convention</span><span class="o">=</span><span class="n">EulerConvention</span><span class="p">(</span><span class="s2">"ZYZ"</span><span class="p">)</span>
     <span class="p">),</span>
 <span class="p">)</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">geoms</span><span class="p">)</span>
@@ -1591,9 +1600,9 @@
 
 <span class="c1"># Configure discrete orientations</span>
 <span class="n">orients</span> <span class="o">=</span> <span class="n">Orientation</span><span class="o">.</span><span class="n">discrete</span><span class="p">(</span>
-    <span class="n">eulers</span><span class="o">=</span><span class="p">[</span><span class="n">Euler</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">Euler</span><span class="p">(</span><span class="mi">45</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="n">euler_convention</span><span class="o">=</span><span class="n">EulerConvention</span><span class="p">(</span><span class="s2">&quot;ZYZ&quot;</span><span class="p">)</span>
+    <span class="n">eulers</span><span class="o">=</span><span class="p">[</span><span class="n">Euler</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">Euler</span><span class="p">(</span><span class="mi">45</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="n">euler_convention</span><span class="o">=</span><span class="n">EulerConvention</span><span class="p">(</span><span class="s2">"ZYZ"</span><span class="p">)</span>
 <span class="p">)</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span><span class="n">orientation</span><span class="o">=</span><span class="n">orients</span><span class="p">)</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
@@ -1624,7 +1633,7 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">BinningScheme</span><span class="p">,</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span><span class="p">,</span> <span class="n">ZoneConfig</span>  <span class="c1"># noqa: E402</span>
 
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 
 <span class="c1"># Default: single full zone with interval binning (high-res forward/back)</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">()</span>
@@ -1636,7 +1645,7 @@
 
 <span class="c1"># Labeled zone</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span>
-    <span class="n">zones</span><span class="o">=</span><span class="p">[</span><span class="n">ZoneConfig</span><span class="p">(</span><span class="n">BinningScheme</span><span class="o">.</span><span class="n">simple</span><span class="p">(</span><span class="mi">90</span><span class="p">,</span> <span class="mi">24</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;coarse&quot;</span><span class="p">)],</span>
+    <span class="n">zones</span><span class="o">=</span><span class="p">[</span><span class="n">ZoneConfig</span><span class="p">(</span><span class="n">BinningScheme</span><span class="o">.</span><span class="n">simple</span><span class="p">(</span><span class="mi">90</span><span class="p">,</span> <span class="mi">24</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s2">"coarse"</span><span class="p">)],</span>
 <span class="p">)</span>
 
 <span class="c1"># Backscatter-only (no full zone, just forward + backward)</span>
@@ -1659,7 +1668,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">BinningScheme</span><span class="p">,</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span><span class="p">,</span> <span class="n">ZoneConfig</span>  <span class="c1"># noqa: E402</span>
 
 <span class="c1"># Configure angular binning for scattering output</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span>
     <span class="n">zones</span><span class="o">=</span><span class="p">[</span><span class="n">ZoneConfig</span><span class="p">(</span><span class="n">BinningScheme</span><span class="o">.</span><span class="n">simple</span><span class="p">(</span><span class="n">num_theta</span><span class="o">=</span><span class="mi">180</span><span class="p">,</span> <span class="n">num_phi</span><span class="o">=</span><span class="mi">48</span><span class="p">))],</span>
 <span class="p">)</span>
@@ -1678,7 +1687,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">BinningScheme</span><span class="p">,</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span><span class="p">,</span> <span class="n">ZoneConfig</span>  <span class="c1"># noqa: E402</span>
 
 <span class="c1"># Use variable angular resolution</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span>
     <span class="n">zones</span><span class="o">=</span><span class="p">[</span>
         <span class="n">ZoneConfig</span><span class="p">(</span>
@@ -1713,7 +1722,7 @@
         <span class="p">[[</span><span class="mi">170</span><span class="p">,</span> <span class="mi">180</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">360</span><span class="p">]],</span>  <span class="c1"># Backscattering cone</span>
     <span class="p">]</span>
 <span class="p">)</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span><span class="n">zones</span><span class="o">=</span><span class="p">[</span><span class="n">ZoneConfig</span><span class="p">(</span><span class="n">binning</span><span class="p">)])</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
@@ -1730,9 +1739,9 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>  <span class="c1"># noqa: E402</span>
 
 <span class="c1"># Configure near-to-far field mapping method</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span>
-    <span class="n">mapping</span><span class="o">=</span><span class="n">Mapping</span><span class="p">(</span><span class="s2">&quot;ad&quot;</span><span class="p">),</span>  <span class="c1"># &#39;ad&#39; for Aperture Diffraction, &#39;go&#39; for Geometric Optics</span>
+    <span class="n">mapping</span><span class="o">=</span><span class="n">Mapping</span><span class="p">(</span><span class="s2">"ad"</span><span class="p">),</span>  <span class="c1"># 'ad' for Aperture Diffraction, 'go' for Geometric Optics</span>
 <span class="p">)</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
@@ -1762,7 +1771,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>  <span class="c1"># noqa: E402</span>
 
 <span class="c1"># Configure beam tracing thresholds</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span>
     <span class="n">beam_power_threshold</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span>  <span class="c1"># Stop tracking beams below this power</span>
     <span class="n">beam_area_threshold_fac</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span>  <span class="c1"># Stop tracking beams smaller than this fraction</span>
@@ -1777,7 +1786,7 @@
 <p><strong>Defaults:</strong></p>
 <ul>
 <li><code>beam_power_threshold</code>: <code>0.005</code> (discard beams below 0.5% of incident power).</li>
-<li><code>beam_area_threshold_fac</code>: <code>0.1</code> (factor × λ² determines the physical area threshold, below which beams are discarded. It scales with λ² following the applicability of geometric optics).</li>
+<li><code>beam_area_threshold_fac</code>: <code>1e-5</code> (factor × D² determines the physical area threshold, below which beams are discarded, where D is the maximum dimension of the particle. The criterion scales with particle size so that beams are truncated when they become insignificant relative to the particle as a whole. The default is conservative, keeping energy conservation above ~90% even for open aggregate geometries. Increase for faster, less accurate runs. Before version 1.3.5 this factor multiplied λ² instead, so old configuration values need rescaling by λ²/D²).</li>
 <li><code>cutoff</code>: <code>0.99</code> (trace 99% of energy in the near field, then map. You generally want to use a value of at least 0.95 here, unless you have a good reason to do otherwise).</li>
 </ul>
 <p>Lower thresholds and higher cutoff increases accuracy but slows computation.</p>
@@ -1789,7 +1798,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">MultiProblem</span><span class="p">,</span> <span class="n">Settings</span>  <span class="c1"># noqa: E402</span>
 
 <span class="c1"># Configure ray tracing limits</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.31</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span>
     <span class="n">max_rec</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>  <span class="c1"># Maximum internal reflections</span>
     <span class="n">max_tir</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>  <span class="c1"># Maximum total internal reflections</span>
@@ -1836,13 +1845,13 @@
 <span class="p">)</span>
 
 <span class="c1"># Complete configuration example</span>
-<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;path/to/geometry.obj&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.5</span> <span class="o">+</span> <span class="mf">0.01</span><span class="n">j</span><span class="p">])</span>
+<span class="n">geoms</span> <span class="o">=</span> <span class="n">Geom</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">"path/to/geometry.obj"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.5</span> <span class="o">+</span> <span class="mf">0.01</span><span class="n">j</span><span class="p">])</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span>
     <span class="n">medium_refr_index</span><span class="o">=</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">0.0</span><span class="n">j</span><span class="p">,</span>
     <span class="n">wavelength</span><span class="o">=</span><span class="mf">0.532</span><span class="p">,</span>
     <span class="n">orientation</span><span class="o">=</span><span class="n">Orientation</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">num_orients</span><span class="o">=</span><span class="mi">100</span><span class="p">),</span>
     <span class="n">zones</span><span class="o">=</span><span class="p">[</span><span class="n">ZoneConfig</span><span class="p">(</span><span class="n">BinningScheme</span><span class="o">.</span><span class="n">simple</span><span class="p">(</span><span class="n">num_theta</span><span class="o">=</span><span class="mi">180</span><span class="p">,</span> <span class="n">num_phi</span><span class="o">=</span><span class="mi">48</span><span class="p">))],</span>
-    <span class="n">mapping</span><span class="o">=</span><span class="n">Mapping</span><span class="p">(</span><span class="s2">&quot;ad&quot;</span><span class="p">),</span>
+    <span class="n">mapping</span><span class="o">=</span><span class="n">Mapping</span><span class="p">(</span><span class="s2">"ad"</span><span class="p">),</span>
     <span class="n">beam_power_threshold</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span>
     <span class="n">beam_area_threshold_fac</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span>
     <span class="n">cutoff</span><span class="o">=</span><span class="mf">0.999</span><span class="p">,</span>
@@ -1850,7 +1859,7 @@
     <span class="n">max_tir</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
     <span class="n">coherence</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
     <span class="n">quiet</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-    <span class="n">directory</span><span class="o">=</span><span class="s2">&quot;output/&quot;</span><span class="p">,</span>
+    <span class="n">directory</span><span class="o">=</span><span class="s2">"output/"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">mp</span> <span class="o">=</span> <span class="n">MultiProblem</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">geoms</span><span class="p">)</span>
 <span class="n">mp</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
@@ -1909,8 +1918,8 @@
 <tr>
 <td><a href="#beam-thresholds"><code>beam_area_threshold_fac</code></a></td>
 <td><code>float</code></td>
-<td><code>0.1</code></td>
-<td>Beam area truncation factor</td>
+<td><code>1e-5</code></td>
+<td>Beam area truncation factor (fraction of D²)</td>
 </tr>
 <tr>
 <td><a href="#beam-thresholds"><code>cutoff</code></a></td>
@@ -2053,10 +2062,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tracking", "navigation.sections", "navigation.instant", "navigation.tabs", "navigation.tabs.sticky", "navigation.footer", "navigation.indexes", "content.tabs.link", "content.code.copy"], "search": "../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tracking", "navigation.sections", "navigation.instant", "navigation.tabs", "navigation.tabs.sticky", "navigation.footer", "navigation.indexes", "content.tabs.link", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.e71a0d61.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

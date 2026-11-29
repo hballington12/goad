@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../img/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.618322db.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1008,7 +1008,7 @@ uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </s
 <li>Displacement sigma: 0.1 (subtle roughness)</li>
 </ul>
 <p>Create <code>generate_plate.py</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="sd">&quot;&quot;&quot;Generate a roughened hexagonal plate for backscattering simulation.&quot;&quot;&quot;</span>
+<div class="highlight"><pre><span></span><code><span class="sd">"""Generate a roughened hexagonal plate for backscattering simulation."""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">bpy</span>  <span class="c1"># must import first to make bmesh available</span>
 
@@ -1027,7 +1027,7 @@ uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </s
 <span class="p">)</span>
 
 <span class="n">filepath</span> <span class="o">=</span> <span class="n">plate</span><span class="o">.</span><span class="n">generate</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Generated geometry: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Generated geometry: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <p>Run it:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>generate_plate.py
@@ -1039,7 +1039,7 @@ uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </s
 </blockquote>
 <h2 id="running-the-simulation">Running the Simulation</h2>
 <p>Create <code>run_simulation.py</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="sd">&quot;&quot;&quot;Run GOAD backscattering simulation on the roughened hexagonal plate.&quot;&quot;&quot;</span>
+<div class="highlight"><pre><span></span><code><span class="sd">"""Run GOAD backscattering simulation on the roughened hexagonal plate."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">goad</span><span class="w"> </span><span class="kn">import</span> <span class="n">Convergence</span><span class="p">,</span> <span class="n">Geom</span><span class="p">,</span> <span class="n">Param</span><span class="p">,</span> <span class="n">Settings</span>
@@ -1048,7 +1048,7 @@ uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </s
 
 <span class="n">geometry_file</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">output_dir</span>
-    <span class="o">/</span> <span class="s2">&quot;roughened_edge15.0_sigma0p1_merge1p0_hexagonal_column_l5.0_r25.0_6904c8.obj&quot;</span>
+    <span class="o">/</span> <span class="s2">"roughened_edge15.0_sigma0p1_merge1p0_hexagonal_column_l5.0_r25.0_6904c8.obj"</span>
 <span class="p">)</span>
 
 <span class="c1"># Load the geometry with the ice refractive index at 532 nm</span>
@@ -1118,14 +1118,14 @@ Simulation complete!
 <h2 id="ensemble-averaging">Ensemble Averaging</h2>
 <p>Backscattering properties are sensitive to particle shape details. Different realizations of the same statistical roughness parameters can give different results. To get robust estimates, we ensemble average over multiple particle geometries.</p>
 <p>Generate 5 particles with identical statistical parameters:</p>
-<div class="highlight"><pre><span></span><code><span class="sd">&quot;&quot;&quot;Generate 5 roughened hexagonal plates for ensemble averaging.&quot;&quot;&quot;</span>
+<div class="highlight"><pre><span></span><code><span class="sd">"""Generate 5 roughened hexagonal plates for ensemble averaging."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">bpy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bpy_geometries</span><span class="w"> </span><span class="kn">import</span> <span class="n">HexagonalColumn</span><span class="p">,</span> <span class="n">Roughened</span>
 
-<span class="n">output_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">&quot;ensemble&quot;</span>
+<span class="n">output_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"ensemble"</span>
 <span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
@@ -1136,7 +1136,7 @@ Simulation complete!
         <span class="n">merge_distance</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">filepath</span> <span class="o">=</span> <span class="n">plate</span><span class="o">.</span><span class="n">generate</span><span class="p">()</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Generated particle </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Generated particle </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <p><img alt="Ensemble of 5 roughened plates" src="../images/plate-ensemble-render.png" /></p>
 <p>We can run the particles individually like before, or we can pass the directory to <code>Geom.from_file</code> and let GOAD run an average over the ensemble:</p>
@@ -1226,7 +1226,7 @@ Simulation complete!
 <div class="highlight"><pre><span></span><code><span class="n">roughness_levels</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.25</span> <span class="o">*</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">21</span><span class="p">)]</span>  <span class="c1"># 0.25, 0.5, ..., 5.0</span>
 
 <span class="k">for</span> <span class="n">sigma</span> <span class="ow">in</span> <span class="n">roughness_levels</span><span class="p">:</span>
-    <span class="n">output_dir</span> <span class="o">=</span> <span class="n">base_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">&quot;roughness_</span><span class="si">{</span><span class="n">sigma</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="n">output_dir</span> <span class="o">=</span> <span class="n">base_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"roughness_</span><span class="si">{</span><span class="n">sigma</span><span class="si">}</span><span class="s2">"</span>
     <span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
@@ -1331,10 +1331,10 @@ Simulation complete!
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.sections", "navigation.instant", "navigation.tabs", "navigation.tabs.sticky", "navigation.footer", "navigation.indexes", "content.tabs.link", "content.code.copy"], "search": "../../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.sections", "navigation.instant", "navigation.tabs", "navigation.tabs.sticky", "navigation.footer", "navigation.indexes", "content.tabs.link", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.e71a0d61.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
