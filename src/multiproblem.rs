@@ -208,14 +208,10 @@ impl MultiProblem {
             .orientations
             .eulers
             .par_iter()
-            .map(|(a, b, g)| {
-                let mut rng = if let Some(seed) = self.settings.seed {
-                    rand::rngs::StdRng::seed_from_u64(seed)
-                } else {
-                    rand::rngs::StdRng::from_rng(&mut rand::rng())
-                };
-                let problem_idx = rng.random_range(0..num_problems);
+            .enumerate()
+            .map(|(i, (a, b, g))| {
                 // choose a random problem from the base set
+                let problem_idx = problem_index(self.settings.seed, i, num_problems);
                 let mut problem = problems_base[problem_idx].clone();
                 let euler = Euler::new(*a, *b, *g);
 
@@ -448,5 +444,36 @@ impl MultiProblem {
     #[getter]
     pub fn get_num_orientations(&self) -> usize {
         self.orientations.num_orientations
+    }
+}
+
+/// Index of the geometry for orientation `i`. With a seed, the choice depends on the
+/// seed and on `i`, so each orientation draws its own geometry and a rerun draws the same
+/// ones. Without a seed, the choice is random.
+fn problem_index(seed: Option<u64>, i: usize, num_problems: usize) -> usize {
+    let mut rng = match seed {
+        Some(seed) => rand::rngs::StdRng::seed_from_u64(seed.wrapping_add(i as u64)),
+        None => rand::rngs::StdRng::from_rng(&mut rand::rng()),
+    };
+    rng.random_range(0..num_problems)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::problem_index;
+
+    #[test]
+    fn seeded_orientations_draw_different_geometries() {
+        let draws: Vec<usize> = (0..1000).map(|i| problem_index(Some(7), i, 10)).collect();
+        for k in 0..10 {
+            assert!(draws.contains(&k), "geometry {k} is not drawn in 1000 orientations");
+        }
+    }
+
+    #[test]
+    fn seeded_draws_repeat() {
+        for i in 0..100 {
+            assert_eq!(problem_index(Some(7), i, 10), problem_index(Some(7), i, 10));
+        }
     }
 }
