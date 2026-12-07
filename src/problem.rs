@@ -29,6 +29,28 @@ use pyo3::prelude::*;
 #[cfg(feature = "stub-gen")]
 use pyo3_stub_gen::derive::*;
 use rayon::prelude::*;
+use std::collections::BinaryHeap;
+
+/// A beam in the near-field queue, ordered by power (BinaryHeap pops the strongest).
+#[derive(Debug, Clone)]
+pub struct QueuedBeam(pub Beam);
+
+impl PartialEq for QueuedBeam {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.power().total_cmp(&other.0.power()).is_eq()
+    }
+}
+impl Eq for QueuedBeam {}
+impl PartialOrd for QueuedBeam {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for QueuedBeam {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.0.power().total_cmp(&other.0.power())
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -131,7 +153,7 @@ struct PropagationOutput {
 pub struct Problem {
     pub base_geom: Geom,                // original geometry
     pub geom: Geom,                     // geometry to trace beams in
-    pub beam_queue: Vec<Beam>,          // beams awaiting near-field propagation
+    pub beam_queue: BinaryHeap<QueuedBeam>, // beams awaiting near-field propagation, strongest first
     pub out_beam_queue: Vec<Beam>,      // beams awaiting diffraction
     pub ext_diff_beam_queue: Vec<Beam>, // beams awaiting external diffraction
     pub settings: Settings,             // runtime settings
@@ -223,7 +245,7 @@ impl Problem {
         Ok(Self {
             base_geom: geom.clone(),
             geom,
-            beam_queue: vec![],
+            beam_queue: BinaryHeap::new(),
             out_beam_queue: vec![],
             ext_diff_beam_queue: vec![],
             settings,
@@ -281,7 +303,7 @@ impl Problem {
             self.settings.medium_refr_index,
         )?;
 
-        self.beam_queue.push(beam);
+        self.beam_queue.push(QueuedBeam(beam));
         Ok(())
     }
 
@@ -296,7 +318,7 @@ impl Problem {
         Self {
             base_geom: geom.clone(),
             geom,
-            beam_queue: vec![beam],
+            beam_queue: BinaryHeap::from(vec![QueuedBeam(beam)]),
             out_beam_queue: vec![],
             ext_diff_beam_queue: vec![],
             settings,
@@ -567,15 +589,18 @@ impl Problem {
         self.result.powers.trnc_cop += self
             .beam_queue
             .iter()
-            .map(|b| b.power() / scale.powi(2))
+            .map(|b| b.0.power() / scale.powi(2))
             .sum::<f32>();
         Ok(())
     }
 
     /// Pop up to `n` highest-power beams from the queue.
     fn drain_batch(&mut self, n: usize) -> Vec<Beam> {
-        let start = self.beam_queue.len().saturating_sub(n);
-        self.beam_queue.split_off(start)
+        let mut batch: Vec<Beam> = (0..n.min(self.beam_queue.len()))
+            .map(|_| self.beam_queue.pop().unwrap().0)
+            .collect();
+        batch.reverse(); // ascending power, as before
+        batch
     }
 
     /// Propagate a batch of beams in parallel using per-thread geom clones.
@@ -815,7 +840,7 @@ impl Problem {
                 break;
             }
 
-            let mut beam = self.beam_queue.pop().unwrap(); // strongest first
+            let mut beam = self.beam_queue.pop().unwrap().0; // strongest first
             let input_snapshot = beam.clone(); // before propagate mutates it
 
             // Reuse production thresholding + propagation.
@@ -902,8 +927,7 @@ impl Problem {
     /// are prioritised for dequeueing. Order is ascending because beams are
     /// process by popping.
     pub fn insert_beam(&mut self, beam: Beam) {
-        let pos = get_position_by_power(beam.power(), &self.beam_queue, true);
-        self.beam_queue.insert(pos, beam);
+        self.beam_queue.push(QueuedBeam(beam));
     }
 
     /// Inserts a beam into the outbeam queue such that beams with greatest power

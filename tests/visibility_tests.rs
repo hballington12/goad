@@ -66,7 +66,7 @@ fn visibility_mismatch(mesh: &str, euler: Euler) -> f64 {
 
     // the clip of the initial beam
     problem.illuminate().unwrap();
-    let mut beam = problem.beam_queue.pop().unwrap();
+    let mut beam = problem.beam_queue.pop().unwrap().0;
     let prop = Vector3::new(0.0, 0.0, -1.0);
     let mut clipping = Clipping::new_in_region(&mut geom, &mut beam.face, &prop, None);
     clipping.clip(1e-6).unwrap();
